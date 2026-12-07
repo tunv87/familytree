@@ -140,7 +140,7 @@ export function forgetRecent(id: string) {
   save('recent', { list: rest });
 }
 
-/** Share link for a family, e.g. https://tunv87.github.io/familytree/#/f/<id> */
+/** Share link for a family, e.g. https://giaphagiadinh.com/#/f/<id> */
 export function shareUrl(id: string): string {
   return `${location.origin}${location.pathname}#/f/${id}`;
 }

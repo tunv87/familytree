@@ -7,8 +7,8 @@ import pkg from './package.json' with { type: 'json' };
 const buildTime = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
 export default defineConfig({
-  // GitHub Pages serves the site from /<repo>/
-  base: process.env.VITE_BASE ?? '/familytree/',
+  // served from the root of the custom domain giaphagiadinh.com (public/CNAME)
+  base: process.env.VITE_BASE ?? '/',
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_TIME__: JSON.stringify(buildTime),

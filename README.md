@@ -3,7 +3,7 @@
 Cây gia phả và lịch âm dương cho cả dòng họ. Chạy trên web, cài lên màn hình chính iPhone như app;
 chữ to, ít bước cho ông bà. Xem được cả khi mất mạng.
 
-**Link:** https://tunv87.github.io/familytree/
+**Link:** https://giaphagiadinh.com/
 
 ## Dùng thế nào
 
@@ -37,7 +37,7 @@ Gặp lỗi: Cài đặt → **Nhật ký lỗi** → Chép nhật ký → gửi
 
 ```bash
 npm install
-npm run dev            # http://localhost:5173/familytree/  (dùng Firebase thật)
+npm run dev            # http://localhost:5173/  (dùng Firebase thật)
 ```
 
 Thử với Firebase giả lập, không đụng dữ liệu thật (cần Java 11+):
@@ -64,7 +64,7 @@ npm run test:pwa       # app đã cài tự nhận bản mới
 - Realtime Database (Singapore) → tab **Rules** → dán nội dung `database.rules.json` → **Publish**.
   Mỗi lần file rules đổi phải dán lại (hoặc `npx firebase deploy --only database`).
 - Authentication → Sign-in method: bật **Google** và **Anonymous**.
-- Authentication → Settings → **Authorized domains**: thêm `tunv87.github.io`.
+- Authentication → Settings → **Authorized domains**: thêm `giaphagiadinh.com` (và `www.giaphagiadinh.com`).
 - Config web nằm trong `.env.production` (công khai; dữ liệu được bảo vệ bởi rules).
 
 Phân quyền: ai có link dòng họ (mã ngẫu nhiên 20 ký tự) thì xem được; chỉ quản trị đăng nhập
@@ -73,7 +73,8 @@ Google mới sửa được. Không ai liệt kê được danh sách các dòng
 ## Deploy
 
 Push lên `main` → workflow _Deploy_ build và đăng lên GitHub Pages (Settings → Pages → Source:
-GitHub Actions). App đã cài trên điện thoại tự cập nhật khi mở lại.
+GitHub Actions; Custom domain: `giaphagiadinh.com`, bật Enforce HTTPS). Tên miền nằm trong
+`public/CNAME`. App đã cài trên điện thoại tự cập nhật khi mở lại.
 
 Đổi icon: sửa `public/icon.svg` rồi chạy `npm run icons`.
 
