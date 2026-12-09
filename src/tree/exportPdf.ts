@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { People } from '../data/people';
+import { t } from '../i18n';
 import { createLogger } from '../lib/logger';
 import { drawTree, FONT } from './drawTree';
 import { CARD_W, layoutTree, PHOTO_CARD_W } from './layout';
@@ -64,9 +65,8 @@ export async function exportTreePdf(o: PdfOptions): Promise<{ blob: Blob; pages:
     ctx.textAlign = 'right';
     ctx.font = `400 3.6px ${FONT}`;
     ctx.fillStyle = '#6b7280';
-    const sheet =
-      total > 1 ? ` · Tờ ${i + 1}/${total} (hàng ${pg.row}, cột ${pg.col} — ghép chồng mép)` : '';
-    ctx.fillText(`In ngày ${printed}${sheet}`, pw - MARGIN_MM, MARGIN_MM + 6);
+    const sheet = total > 1 ? t('pdfSheetOf', { i: i + 1, n: total, r: pg.row, c: pg.col }) : '';
+    ctx.fillText(`${t('pdfPrinted', { date: printed })}${sheet}`, pw - MARGIN_MM, MARGIN_MM + 6);
     // tree area
     const ax = MARGIN_MM;
     const ay = MARGIN_MM + HEADER_MM;

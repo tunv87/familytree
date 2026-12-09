@@ -16,6 +16,8 @@ export function translate(
   return s;
 }
 
+export const currentLang = (): Lang => getSettings().lang;
+
 export function t(key: MessageKey, vars?: Record<string, string | number>) {
   return translate(getSettings().lang, key, vars);
 }

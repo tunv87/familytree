@@ -97,8 +97,8 @@ function sunLongitude(jdn: number): number {
 }
 
 /** Local (UTC+7) day number on which the k-th new moon falls. */
-function newMoonDay(k: number): number {
-  return floor(newMoon(k) + 0.5 + TZ / 24);
+function newMoonDay(k: number, tz = TZ): number {
+  return floor(newMoon(k) + 0.5 + tz / 24);
 }
 
 /**
@@ -106,60 +106,60 @@ function newMoonDay(k: number): number {
  * Starts from the mean-lunation estimate, then corrects it: a true new moon can be
  * hours away from the mean one, so the estimate alone is occasionally one month off.
  */
-function lunationOn(jdn: number): number {
+function lunationOn(jdn: number, tz = TZ): number {
   let k = floor((jdn - 2415021.076998695) / 29.530588853);
-  while (newMoonDay(k) > jdn) k--;
-  while (newMoonDay(k + 1) <= jdn) k++;
+  while (newMoonDay(k, tz) > jdn) k--;
+  while (newMoonDay(k + 1, tz) <= jdn) k++;
   return k;
 }
 
 /** Which of the 12 solar-term sectors (0–11) the sun is in at local midnight starting day jdn. */
-function sunSector(jdn: number): number {
-  return floor((sunLongitude(jdn - 0.5 - TZ / 24) / PI) * 6);
+function sunSector(jdn: number, tz = TZ): number {
+  return floor((sunLongitude(jdn - 0.5 - tz / 24) / PI) * 6);
 }
 
 /** Day number of the start of lunar month 11 (the month containing the winter solstice) of a year. */
-function lunarMonth11(year: number): number {
+function lunarMonth11(year: number, tz = TZ): number {
   const off = jdFromDate(31, 12, year) - 2415021;
   const k = floor(off / 29.530588853);
-  let nm = newMoonDay(k);
-  if (sunSector(nm) >= 9) nm = newMoonDay(k - 1);
+  let nm = newMoonDay(k, tz);
+  if (sunSector(nm, tz) >= 9) nm = newMoonDay(k - 1, tz);
   return nm;
 }
 
 /** Offset (in months after month 11) of the leap month in the lunar year starting at a11. */
-function leapMonthOffset(a11: number): number {
+function leapMonthOffset(a11: number, tz = TZ): number {
   const k = floor((a11 - 2415021.076998695) / 29.530588853 + 0.5);
   let last: number;
   let i = 1;
-  let arc = sunSector(newMoonDay(k + i));
+  let arc = sunSector(newMoonDay(k + i, tz), tz);
   do {
     last = arc;
     i++;
-    arc = sunSector(newMoonDay(k + i));
+    arc = sunSector(newMoonDay(k + i, tz), tz);
   } while (arc !== last && i < 14);
   return i - 1;
 }
 
-export function solarToLunar(day: number, month: number, year: number): LunarDate {
+export function solarToLunar(day: number, month: number, year: number, tz = TZ): LunarDate {
   const dayNumber = jdFromDate(day, month, year);
-  const monthStart = newMoonDay(lunationOn(dayNumber));
-  let a11 = lunarMonth11(year);
+  const monthStart = newMoonDay(lunationOn(dayNumber, tz), tz);
+  let a11 = lunarMonth11(year, tz);
   let b11 = a11;
   let lunarYear: number;
   if (a11 >= monthStart) {
     lunarYear = year;
-    a11 = lunarMonth11(year - 1);
+    a11 = lunarMonth11(year - 1, tz);
   } else {
     lunarYear = year + 1;
-    b11 = lunarMonth11(year + 1);
+    b11 = lunarMonth11(year + 1, tz);
   }
   const lunarDay = dayNumber - monthStart + 1;
   const diff = floor((monthStart - a11) / 29);
   let leap = false;
   let lunarMonth = diff + 11;
   if (b11 - a11 > 365) {
-    const leapDiff = leapMonthOffset(a11);
+    const leapDiff = leapMonthOffset(a11, tz);
     if (diff >= leapDiff) {
       lunarMonth = diff + 10;
       if (diff === leapDiff) leap = true;
@@ -179,22 +179,23 @@ export function lunarToSolar(
   month: number,
   year: number,
   leap = false,
+  tz = TZ,
 ): SolarDate | null {
   if (day < 1 || day > 30 || month < 1 || month > 12) return null;
   let a11: number;
   let b11: number;
   if (month < 11) {
-    a11 = lunarMonth11(year - 1);
-    b11 = lunarMonth11(year);
+    a11 = lunarMonth11(year - 1, tz);
+    b11 = lunarMonth11(year, tz);
   } else {
-    a11 = lunarMonth11(year);
-    b11 = lunarMonth11(year + 1);
+    a11 = lunarMonth11(year, tz);
+    b11 = lunarMonth11(year + 1, tz);
   }
-  const k = lunationOn(a11);
+  const k = lunationOn(a11, tz);
   let off = month - 11;
   if (off < 0) off += 12;
   if (b11 - a11 > 365) {
-    const leapOff = leapMonthOffset(a11);
+    const leapOff = leapMonthOffset(a11, tz);
     // offset 1 after month 11 is a leap 11, offset 2 a leap 12, offset 3 a leap Giêng…
     const leapMonth = ((leapOff + 9) % 12) + 1;
     if (leap && month !== leapMonth) return null;
@@ -202,13 +203,13 @@ export function lunarToSolar(
   } else if (leap) {
     return null;
   }
-  const monthStart = newMoonDay(k + off);
-  if (day > monthLength(k + off)) return null;
+  const monthStart = newMoonDay(k + off, tz);
+  if (day > monthLength(k + off, tz)) return null;
   return jdToDate(monthStart + day - 1);
 }
 
-function monthLength(k: number): number {
-  return newMoonDay(k + 1) - newMoonDay(k);
+function monthLength(k: number, tz = TZ): number {
+  return newMoonDay(k + 1, tz) - newMoonDay(k, tz);
 }
 
 /** The leap month (1–12) of a lunar year, or 0 if the year has none. */
@@ -276,8 +277,9 @@ const MONTH_NAMES = [
   'Chạp',
 ];
 
-/** Traditional month name: 1 → "Giêng", 4 → "Tư", 12 → "Chạp". */
-export function lunarMonthName(month: number, leap = false): string {
+/** Traditional month name: 1 → "Giêng", 4 → "Tư", 12 → "Chạp" ("lunar month 4" in English). */
+export function lunarMonthName(month: number, leap = false, lang: 'vi' | 'en' = 'vi'): string {
+  if (lang === 'en') return `${leap ? 'leap ' : ''}lunar month ${month}`;
   return `tháng ${MONTH_NAMES[month - 1]}${leap ? ' nhuận' : ''}`;
 }
 
@@ -294,7 +296,9 @@ export function formatLunarShort(d: LunarDate): string {
 }
 
 /** Full form: "mùng 1 tháng Giêng năm Đinh Mùi". */
-export function formatLunarLong(d: LunarDate): string {
+export function formatLunarLong(d: LunarDate, lang: 'vi' | 'en' = 'vi'): string {
+  if (lang === 'en')
+    return `Day ${d.day}, ${lunarMonthName(d.month, d.leap, 'en')}, year of ${yearCanChi(d.year)}`;
   return `${lunarDayName(d.day)} ${lunarMonthName(d.month, d.leap)} năm ${yearCanChi(d.year)}`;
 }
 

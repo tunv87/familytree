@@ -36,6 +36,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${PORT}/`,
     trace: 'off',
+    // the app picks its language from the device on first launch; tests read Vietnamese
+    locale: 'vi-VN',
     screenshot: 'only-on-failure',
   },
   projects: [

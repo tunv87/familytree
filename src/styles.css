@@ -10,6 +10,10 @@
   --good: #16a34a;
   --bad: #dc2626;
   --border: #e6dac3;
+  --hol-tet: #d32f2f;
+  --hol-tet-ink: #b91c1c;
+  --hol-pub: #eab308;
+  --hol-pub-ink: #8a5a00;
   --font-family: 'Nunito', 'Segoe UI', Roboto, Arial, sans-serif;
   --radius: 20px;
   --shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
@@ -881,8 +885,41 @@ select.text-input {
 
 .topbar-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   margin-left: auto;
+}
+
+/* VN | EN quick switch in every top bar (as in familygame) */
+.lang-switch {
+  display: flex;
+  flex: none;
+  height: 40px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 0 9px;
+  min-width: 38px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lang-switch button + button {
+  border-left: 2px solid var(--border);
+}
+
+.lang-switch button[aria-pressed='true'] {
+  background: var(--primary);
+  color: var(--primary-ink);
 }
 
 /* ---------- calendar ---------- */
@@ -962,13 +999,34 @@ select.text-input {
   font-weight: 800;
 }
 
-.cal-day.h-tet {
-  background: #fde2df;
+/* holidays: the cell stays white; Tết is marked red, other public holidays yellow
+   (a bar across the top + the coloured number) */
+.cal-day.h-tet::before,
+.cal-day.hol-tet::before,
+.cal-day.hol-pub::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 18%;
+  right: 18%;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--hol-tet);
+}
+
+.cal-day.hol-pub::before {
+  background: var(--hol-pub);
 }
 
 .cal-day.h-tet .sd,
-.cal-day.h-tet .ld {
-  color: var(--primary);
+.cal-day.h-tet .ld,
+.cal-day.hol-tet .sd,
+.cal-day.hol-tet .ld {
+  color: var(--hol-tet-ink);
+}
+
+.cal-day.hol-pub .sd {
+  color: var(--hol-pub-ink);
 }
 
 .cal-day.today {
@@ -1020,10 +1078,87 @@ select.text-input {
   color: var(--primary);
 }
 
-.leg-tet {
-  background: #fde2df;
-  border-radius: 4px;
-  padding: 0 4px;
+.leg-tet,
+.leg-hol {
+  border-top: 4px solid var(--hol-tet);
+  border-radius: 3px;
+  padding: 0 3px;
+  color: var(--hol-tet-ink);
+}
+
+.leg-hol {
+  border-top-color: var(--hol-pub);
+  color: var(--hol-pub-ink);
+}
+
+.hol-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border-left: 6px solid var(--hol-pub);
+  background: #fefce8;
+  font-weight: 700;
+}
+
+.hol-row.tet {
+  border-left-color: var(--hol-tet);
+  background: #fef2f2;
+  color: var(--hol-tet-ink);
+}
+
+.hol-row .sub {
+  display: block;
+  font-weight: 400;
+  font-size: 0.85em;
+  color: var(--muted);
+}
+
+/* settings: country picker, extra countries, own holidays */
+.select-input {
+  font: inherit;
+  font-weight: 700;
+  min-height: 56px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  background: var(--hol-pub);
+  border-color: #ca8a04;
+  color: #1f2937;
+}
+
+.custom-holiday {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
 }
 
 .day-title {

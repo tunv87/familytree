@@ -14,8 +14,12 @@ import { eventsInYear, type FamilyEvent } from './events';
 export const REMINDER_YEARS = 10;
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-export function weekday(d: SolarDate): string {
-  return WEEKDAY[new Date(Date.UTC(d.year, d.month - 1, d.day)).getUTCDay()];
+const WEEKDAY_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export function weekday(d: SolarDate, lang: 'vi' | 'en' = 'vi'): string {
+  return (lang === 'en' ? WEEKDAY_EN : WEEKDAY)[
+    new Date(Date.UTC(d.year, d.month - 1, d.day)).getUTCDay()
+  ];
 }
 
 /** "ông Nguyễn Văn Tổ", "bà Nguyễn Thị Thanh" */

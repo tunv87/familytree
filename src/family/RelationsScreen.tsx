@@ -9,7 +9,7 @@ import {
   spousesOf,
   type People,
 } from '../data/people';
-import { useT } from '../i18n';
+import { t, useT } from '../i18n';
 import { createLogger } from '../lib/logger';
 import { DiscardConfirm, TopBar } from '../ui/components';
 import { FamilyGate } from './useFamilyGate';
@@ -36,7 +36,9 @@ export function RelationsScreen() {
 
 function label(people: People, gens: Record<string, number>, id: string): string {
   const p = people[id];
-  const extra = [gens[id] ? `đời ${gens[id]}` : '', lifespan(p)].filter(Boolean).join(', ');
+  const extra = [gens[id] ? t('generationLower', { n: gens[id] }) : '', lifespan(p)]
+    .filter(Boolean)
+    .join(', ');
   return extra ? `${p.name} (${extra})` : p.name;
 }
 

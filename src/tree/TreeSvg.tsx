@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
 import { cardContent, cardSubtitle, LINE_H } from './card';
@@ -50,7 +51,7 @@ export function TreeSvg({
         const years = cardSubtitle(p, CARD_W);
         const c = cardContent(p.name, years, CARD_W);
         const isMe = meId === n.id;
-        const badge = isMe ? 'Bạn' : badges[n.id];
+        const badge = isMe ? t('you') : badges[n.id];
         const thumb = thumbs[n.id];
         return (
           <g

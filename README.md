@@ -23,12 +23,22 @@ chữ to, ít bước cho ông bà. Xem được cả khi mất mạng.
 
 **Các màn chính**
 
-| Màn           | Có gì                                                                                        |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| Cây gia phả   | Toàn cây, kéo/chụm để zoom, thu gọn nhánh, tìm tên, xem theo nhánh, **in PDF A4/A3**         |
-| Danh sách     | Theo đời, tìm tên không cần dấu                                                              |
-| Lịch âm dương | Lịch tháng có ngày âm, Tết/rằm/mùng 1, giỗ & sinh nhật, sắp tới 30 ngày, đổi ngày âm ↔ dương |
-| Mời           | Mã QR, gửi/chép link, đổi tên gia phả                                                        |
+| Màn           | Có gì                                                                                                                   |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Cây gia phả   | Toàn cây, kéo/chụm để zoom, thu gọn nhánh, tìm tên, xem theo nhánh, **in PDF A4/A3**                                    |
+| Danh sách     | Theo đời, tìm tên không cần dấu                                                                                         |
+| Lịch âm dương | Lịch tháng có ngày âm, Tết/rằm/mùng 1, giỗ & sinh nhật, **ngày lễ theo quốc gia**, sắp tới 30 ngày, đổi ngày âm ↔ dương |
+| Mời           | Mã QR, gửi/chép link, đổi tên gia phả                                                                                   |
+
+**Ngôn ngữ:** nút **VN | EN** trên thanh tiêu đề mọi màn. Lần đầu mở, app theo ngôn ngữ của máy.
+
+**Ngày lễ:** Cài đặt → **Quốc gia** (Việt Nam và 11 nước đông kiều bào). Có thể **bật thêm** ngày lễ
+nước khác (vd VN + Mỹ) và **thêm ngày lễ riêng** (âm/dương, hằng năm hoặc một lần — chỉ lưu trên máy).
+Trên lịch: Tết tô đỏ, ngày lễ khác tô vàng.
+
+**Cập nhật lịch nghỉ VN mỗi năm:** khi Chính phủ công bố (thường vào mùa thu), thêm năm mới vào
+`src/calendar/holidays/vnOfficial.ts` (khoảng nghỉ Tết, ngày nghỉ bù/hoán đổi) rồi push — app đã cài
+tự nhận. Năm chưa có thì app tự tính theo Bộ luật Lao động.
 
 Gặp lỗi: Cài đặt → **Nhật ký lỗi** → Chép nhật ký → gửi cho người làm app
 (hoặc bấm 5 lần vào tiêu đề trang chủ).
@@ -84,10 +94,10 @@ GitHub Actions; Custom domain: `giaphagiadinh.com`, bật Enforce HTTPS). Tên m
 src/app/       trang chủ, cài đặt, nhật ký lỗi, màn báo lỗi
 src/family/    tạo/mở gia phả, danh sách, hồ sơ, thêm/sửa người, sửa quan hệ, mời
 src/tree/      xếp cây (layout.ts), vẽ SVG, kéo/zoom, in PDF (pdfPlan, drawTree, exportPdf)
-src/calendar/  lịch tháng, giỗ & sinh nhật
+src/calendar/  lịch tháng, giỗ & sinh nhật; holidays/ = ngày lễ 12 nước + lịch nghỉ chính thức VN
 src/data/      Firebase, gia phả đang mở (+ bản lưu offline), ngày tháng, quan hệ
 src/lib/       âm lịch (lunar.ts), logger, PWA, localStorage
-src/i18n/      tiếng Việt (mặc định) + tiếng Anh
+src/i18n/      tiếng Việt + tiếng Anh (đủ mọi câu; nút VN | EN ở src/ui/LangSwitch.tsx)
 e2e/           Playwright
 tests-rules/   test security rules
 ```

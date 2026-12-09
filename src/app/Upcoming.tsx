@@ -5,6 +5,7 @@ import { weekday } from '../calendar/reminders';
 import { daysBetween, todaySolar } from '../data/dates';
 import type { People } from '../data/people';
 import { useT } from '../i18n';
+import { useSettings } from './settings';
 import { solarToLunar } from '../lib/lunar';
 
 const MAX = 3;
@@ -13,6 +14,7 @@ const DAYS = 30;
 /** "Sắp tới" at the top of the home page: up to 3 giỗ / birthdays in the next 30 days. */
 export function Upcoming({ people }: { people: People }) {
   const t = useT();
+  const { lang } = useSettings();
   const navigate = useNavigate();
   const today = todaySolar();
   const events = useMemo(
@@ -33,8 +35,8 @@ export function Upcoming({ people }: { people: People }) {
         const title =
           e.type === 'gio' ? t('gioOf', { name: p.name }) : t('birthdayOf', { name: p.name });
         const date =
-          `${weekday(e.date)} ${e.date.day}/${e.date.month}` +
-          (e.type === 'gio' ? ` · ${l.day}/${l.month} ÂL` : '');
+          `${weekday(e.date, lang)} ${e.date.day}/${e.date.month}` +
+          (e.type === 'gio' ? ` · ${l.day}/${l.month} ${t('lunarAbbr')}` : '');
         return (
           <button
             key={e.type + e.personId + e.date.year}

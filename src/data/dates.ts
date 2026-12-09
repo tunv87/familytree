@@ -7,6 +7,7 @@ import {
   type LunarDate,
   type SolarDate,
 } from '../lib/lunar';
+import { t, currentLang } from '../i18n';
 import type { FamilyDate } from './types';
 
 /** True when day, month and year are all known. */
@@ -25,10 +26,11 @@ export function formatFamilyDate(d: FamilyDate | undefined): string {
   if (!d || isEmpty(d)) return '';
   const parts: string[] = [];
   if (d.d) parts.push(String(d.d));
-  if (d.m) parts.push(d.cal === 'l' && d.leap ? `${d.m} nhuận` : String(d.m));
+  const en = currentLang() === 'en';
+  if (d.m) parts.push(d.cal === 'l' && d.leap ? `${d.m} ${en ? 'leap' : 'nhuận'}` : String(d.m));
   if (d.y) parts.push(String(d.y));
-  const text = parts.length === 1 && d.y ? `năm ${d.y}` : parts.join('/');
-  return d.cal === 'l' ? `${text} (âm)` : text;
+  const text = parts.length === 1 && d.y ? (en ? String(d.y) : `năm ${d.y}`) : parts.join('/');
+  return d.cal === 'l' ? `${text} (${en ? 'lunar' : 'âm'})` : text;
 }
 
 /** Solar equivalent of a complete date (null if incomplete or not a real lunar date). */
@@ -58,7 +60,7 @@ export function otherCalendarText(d: FamilyDate | undefined): string {
     return s ? `${s.day}/${s.month}/${s.year}` : '';
   }
   const l = toLunar(d);
-  return l ? formatLunarLong(l) : '';
+  return l ? formatLunarLong(l, currentLang()) : '';
 }
 
 export function isValidSolar(day: number, month: number, year: number): boolean {
@@ -69,17 +71,15 @@ export function isValidSolar(day: number, month: number, year: number): boolean 
 /** Problems with a (possibly partial) date, or null if it's fine. */
 export function dateError(d: FamilyDate | undefined): string | null {
   if (!d || isEmpty(d)) return null;
-  if (d.m !== undefined && (d.m < 1 || d.m > 12)) return 'Tháng phải từ 1 đến 12';
+  if (d.m !== undefined && (d.m < 1 || d.m > 12)) return t('dateErrMonth');
   if (d.d !== undefined && (d.d < 1 || d.d > (d.cal === 'l' ? 30 : 31)))
-    return d.cal === 'l' ? 'Ngày âm lịch từ 1 đến 30' : 'Ngày phải từ 1 đến 31';
-  if (d.y !== undefined && (d.y < 1000 || d.y > 2200)) return 'Năm không hợp lệ';
-  if (d.d && !d.m) return 'Có ngày thì cần có tháng';
+    return d.cal === 'l' ? t('dateErrLunarDay') : t('dateErrDay');
+  if (d.y !== undefined && (d.y < 1000 || d.y > 2200)) return t('dateErrYear');
+  if (d.d && !d.m) return t('dateErrNeedMonth');
   if (isComplete(d)) {
-    if (d.cal === 's' && !isValidSolar(d.d, d.m, d.y)) return 'Ngày này không có trong lịch';
+    if (d.cal === 's' && !isValidSolar(d.d, d.m, d.y)) return t('dateErrNoSuchDay');
     if (d.cal === 'l' && !lunarToSolar(d.d, d.m, d.y, Boolean(d.leap)))
-      return d.leap
-        ? `Năm ${d.y} không có tháng ${d.m} nhuận`
-        : 'Ngày âm này không có (tháng thiếu)';
+      return d.leap ? t('dateErrNoLeap', { y: d.y, m: d.m }) : t('dateErrShortMonth');
   }
   return null;
 }

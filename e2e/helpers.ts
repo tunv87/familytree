@@ -4,7 +4,10 @@ export async function newDevice(
   browser: Browser,
   opts: { bigText?: boolean; device?: string; onboarded?: boolean } = {},
 ) {
-  const ctx = await browser.newContext({ ...devices[opts.device ?? 'iPhone 14'] });
+  const ctx = await browser.newContext({
+    ...devices[opts.device ?? 'iPhone 14'],
+    locale: 'vi-VN',
+  });
   // the first-open guide is tested on its own (onboarded: false); elsewhere it is already seen
   if (opts.onboarded !== false) await skipOnboarding(ctx);
   if (opts.bigText)

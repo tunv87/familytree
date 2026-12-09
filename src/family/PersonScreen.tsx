@@ -103,7 +103,7 @@ function PersonView({
   const children = childrenOf(people, pid);
   const siblings = siblingsOf(people, pid);
   const childGenderLabel = (id: string) =>
-    people[id].order ? `con thứ ${people[id].order}` : undefined;
+    people[id].order ? t('birthOrderN', { n: people[id].order! }) : undefined;
   return (
     <main className="screen">
       <TopBar

@@ -4,6 +4,7 @@
  * of the name (kiểu B, 190 px — chosen by the family on the mock).
  */
 import { deathAnniversaryKey } from '../data/dates';
+import { t } from '../i18n';
 import type { Kinship } from '../data/kinship';
 import type { Person } from '../data/types';
 import { CARD_H, PHOTO_CARD_W, wrapName } from './layout';
@@ -64,8 +65,8 @@ export function cardSubtitle(p: Person, cardW: number): string {
     const d = p.death?.y;
     const years = b || d ? `(${b ?? '?'}–${d ?? '?'})` : '';
     const key = deathAnniversaryKey(p.death);
-    const gio = key ? `${key.d}/${key.m} ÂL` : '';
-    text = [years, gio].filter(Boolean).join(', ') || 'Đã mất';
+    const gio = key ? `${key.d}/${key.m} ${t('lunarAbbr')}` : '';
+    text = [years, gio].filter(Boolean).join(', ') || t('deadShort');
   } else {
     text = [p.birth?.y, p.place].filter(Boolean).join(' · ');
   }
