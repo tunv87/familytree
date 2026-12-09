@@ -4,15 +4,16 @@ import { newDevice } from './helpers';
 test('LG-21 VN | EN switch in the top bar changes the whole app', async ({ browser }) => {
   const page = await newDevice(browser);
   await page.goto('/#/settings');
-  await expect(page.getByTestId('lang-vi')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByTestId('lang-en').click();
+  await expect(page.getByTestId('lang-switch')).toHaveAttribute('data-lang', 'vi');
+  await page.getByTestId('lang-switch').click();
+  await expect(page.getByTestId('lang-switch')).toHaveAttribute('data-lang', 'en');
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await page.goto('/#/calendar');
   await expect(page.getByRole('heading', { name: 'Lunar calendar' })).toBeVisible();
   await expect(page.getByTestId('cal-grid')).toContainText('Mo');
   await page.screenshot({ path: 'test-results/screens/lang-en-calendar.png', fullPage: true });
-  await page.getByTestId('lang-vi').click();
+  await page.getByTestId('lang-switch').click();
   await expect(page.getByRole('heading', { name: 'Lịch âm dương' })).toBeVisible();
   await expect(page.getByTestId('cal-grid')).toContainText('T2');
   // the choice is kept

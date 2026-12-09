@@ -311,7 +311,6 @@ export const en: Record<MessageKey, string> = {
   onbZaloAndroid: 'Opened inside Zalo? Tap "⋮" at the top and choose "Open in browser" first.',
   onbDone: 'Done — open the family tree',
   // formerly hard-coded
-  langSwitch: 'Change language',
   weekdaysShort: 'Mo,Tu,We,Th,Fr,Sa,Su',
   you: 'You',
   deadShort: 'Deceased',

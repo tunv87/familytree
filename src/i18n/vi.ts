@@ -307,7 +307,6 @@ export const vi = {
   onbZaloAndroid: 'Đang mở trong Zalo? Bấm "⋮" ở góc trên rồi chọn "Mở bằng trình duyệt" trước.',
   onbDone: 'Xong, vào gia phả',
   // chữ trước đây viết cứng trong code
-  langSwitch: 'Đổi ngôn ngữ',
   weekdaysShort: 'T2,T3,T4,T5,T6,T7,CN',
   you: 'Bạn',
   deadShort: 'Đã mất',
