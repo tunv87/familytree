@@ -24,9 +24,9 @@ test('UX-08 large text setting is remembered after reload', async ({ page }) => 
 
 test('LG-11 language switch to English and back', async ({ page }) => {
   await page.goto('/#/settings');
-  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-  await page.getByRole('button', { name: 'Tiếng Việt' }).click();
+  await page.getByRole('button', { name: 'Tiếng Việt', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cài đặt' })).toBeVisible();
 });
 
