@@ -1207,8 +1207,20 @@ select.text-input {
   stroke: none;
 }
 
-/* narrow phones (320–400 px): let the calendar use the full width so each day stays ≥ 44 px */
+/* narrow phones (320–400 px): let the calendar use the full width so each day stays ≥ 44 px,
+   and keep the top bar on one line with the VN | EN switch in it */
 @media (max-width: 400px) {
+  .topbar-actions {
+    gap: 4px;
+  }
+
+  .lang-switch {
+    width: 52px;
+    padding: 2px;
+    gap: 0;
+    font-size: 12px;
+  }
+
   .cal-grid {
     margin: 0 -14px;
     gap: 1px;
