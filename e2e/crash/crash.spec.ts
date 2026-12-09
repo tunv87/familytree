@@ -300,7 +300,7 @@ test('CR-04 losing the connection while saving never leaves the form stuck', asy
 test('CR-05 broken or blocked local storage', async ({ browser }) => {
   const fid = await seedFamily('Họ Bộ Nhớ', sampleFamily());
   // corrupt saved data
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({ locale: 'vi-VN' });
   await ctx.addInitScript((id) => {
     if (sessionStorage.getItem('seeded')) return;
     sessionStorage.setItem('seeded', '1');
@@ -321,7 +321,7 @@ test('CR-05 broken or blocked local storage', async ({ browser }) => {
     await expectAlive(page, `CR-05 corrupt storage ${hash}`);
   }
   // storage that throws (Safari private mode, blocked cookies)
-  const ctx2 = await browser.newContext();
+  const ctx2 = await browser.newContext({ locale: 'vi-VN' });
   await ctx2.addInitScript(() => {
     const boom = () => {
       throw new DOMException('blocked', 'SecurityError');

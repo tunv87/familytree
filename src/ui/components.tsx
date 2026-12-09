@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useNav } from '../app/nav';
 import { useT } from '../i18n';
+import { LangSwitch } from './LangSwitch';
 
 /**
  * Top bar: ← goes to the screen's parent (see app/nav.ts), the title, the screen's own actions,
@@ -40,23 +41,20 @@ export function TopBar({
         (left ?? <span style={{ width: 'var(--tap)' }} />)
       )}
       <h1 onClick={onTitleTap}>{title}</h1>
-      {right || showHome ? (
-        <div className="topbar-actions">
-          {right}
-          {showHome && (
-            <button
-              className="icon-btn"
-              aria-label={t('home')}
-              data-testid="nav-home"
-              onClick={nav.home}
-            >
-              🏠
-            </button>
-          )}
-        </div>
-      ) : (
-        <span style={{ width: 'var(--tap)' }} />
-      )}
+      <div className="topbar-actions">
+        <LangSwitch />
+        {right}
+        {showHome && (
+          <button
+            className="icon-btn"
+            aria-label={t('home')}
+            data-testid="nav-home"
+            onClick={nav.home}
+          >
+            🏠
+          </button>
+        )}
+      </div>
     </header>
   );
 }

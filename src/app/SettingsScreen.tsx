@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useT } from '../i18n';
 import { TopBar } from '../ui/components';
 import { AccountRow } from './AccountRow';
+import { HolidaySettings } from '../calendar/HolidaySettings';
 import { useCurrentFamily } from '../data/current';
 import type { Region } from '../data/kinship';
 import { setMe, setSettings, useSettings, type Lang } from './settings';
@@ -64,6 +65,7 @@ export function SettingsScreen() {
         </div>
         <span className="muted small">{t('regionHint')}</span>
       </div>
+      <HolidaySettings />
       <MeRow />
       <div className="grow" />
       <button className="btn secondary" onClick={() => navigate('/debug')}>

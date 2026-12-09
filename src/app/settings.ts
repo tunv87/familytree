@@ -1,8 +1,30 @@
 import { useSyncExternalStore } from 'react';
+import type { CountryCode, CustomHoliday } from '../calendar/holidays/types';
+import { COUNTRIES } from '../calendar/holidays/types';
 import type { Region } from '../data/kinship';
 import { load, save } from '../lib/storage';
 
 export type Lang = 'vi' | 'en';
+
+function deviceLanguages(): readonly string[] {
+  if (typeof navigator === 'undefined') return [];
+  return navigator.languages?.length ? navigator.languages : [navigator.language ?? ''];
+}
+
+/** First launch (as in familygame): Vietnamese devices get Vietnamese, everyone else English. */
+export function detectLang(langs = deviceLanguages()): Lang {
+  return langs.some((l) => l?.toLowerCase().startsWith('vi')) ? 'vi' : 'en';
+}
+
+/** First launch: the country from the device's language tag ("en-US" → US), else Việt Nam. */
+export function detectCountry(langs = deviceLanguages()): CountryCode {
+  for (const l of langs) {
+    const region = l?.split(/[-_]/)[1]?.toUpperCase();
+    const code = region === 'UK' ? 'GB' : region;
+    if (code && (COUNTRIES as readonly string[]).includes(code)) return code as CountryCode;
+  }
+  return 'VN';
+}
 
 export interface Settings {
   bigText: boolean;
@@ -11,11 +33,17 @@ export interface Settings {
   region: Region;
   /** "Tôi là ai" in each family on this device: family id → person id */
   me: Record<string, string>;
+  /** country whose public holidays the calendar shows (this device only) */
+  country: CountryCode;
+  /** other countries whose holidays are also shown */
+  extraCountries: CountryCode[];
+  /** holidays the user added by hand, on this device only */
+  customHolidays: CustomHoliday[];
 }
 
-function createStore<T>(key: string, fallback: T) {
+function createStore<T>(key: string, fallback: T, clean: (v: T) => T = (v) => v) {
   // settings saved by an older version may miss newer fields
-  let value = { ...fallback, ...load(key, fallback) };
+  let value = clean({ ...fallback, ...load(key, fallback) });
   const listeners = new Set<() => void>();
   return {
     get: () => value,
@@ -31,12 +59,45 @@ function createStore<T>(key: string, fallback: T) {
   };
 }
 
-const settingsStore = createStore<Settings>('settings', {
-  bigText: false,
-  lang: 'vi',
-  region: 'trung',
-  me: {},
-});
+const isCountry = (c: unknown): c is CountryCode =>
+  typeof c === 'string' && (COUNTRIES as readonly string[]).includes(c);
+
+/** Drops values an older version (or a broken save) left that this one can't use. */
+export function cleanSettings(s: Settings): Settings {
+  return {
+    ...s,
+    lang: s.lang === 'en' || s.lang === 'vi' ? s.lang : detectLang(),
+    country: isCountry(s.country) ? s.country : detectCountry(),
+    extraCountries: Array.isArray(s.extraCountries)
+      ? [...new Set(s.extraCountries.filter(isCountry))]
+      : [],
+    customHolidays: Array.isArray(s.customHolidays)
+      ? s.customHolidays.filter(
+          (h) =>
+            h &&
+            typeof h.id === 'string' &&
+            typeof h.name === 'string' &&
+            (h.cal === 's' || h.cal === 'l') &&
+            Number.isInteger(h.d) &&
+            Number.isInteger(h.m),
+        )
+      : [],
+  };
+}
+
+const settingsStore = createStore<Settings>(
+  'settings',
+  {
+    bigText: false,
+    lang: detectLang(),
+    region: 'trung',
+    me: {},
+    country: detectCountry(),
+    extraCountries: [],
+    customHolidays: [],
+  },
+  cleanSettings,
+);
 
 export const getSettings = settingsStore.get;
 export const setSettings = settingsStore.set;

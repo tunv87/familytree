@@ -3,6 +3,7 @@
  * multi-path updates that keep links consistent (both sides of a marriage, a deleted
  * person removed from parents/children/spouses).
  */
+import { currentLang } from '../i18n';
 import { isVirtual, withSiblingLinks } from './siblings';
 import type { Person } from './types';
 
@@ -322,7 +323,7 @@ export function lifespan(p: Person): string {
   const b = p.birth?.y;
   const d = p.death?.y;
   if (b && d) return `${b} – ${d}`;
-  if (b) return p.deceased ? `${b} – ?` : `s. ${b}`;
+  if (b) return p.deceased ? `${b} – ?` : `${currentLang() === 'en' ? 'b.' : 's.'} ${b}`;
   if (d) return `? – ${d}`;
   return '';
 }

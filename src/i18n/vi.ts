@@ -167,7 +167,7 @@ export const vi = {
   ram: 'Rằm',
   tet: 'Tết',
   upcoming30: 'Sắp tới (30 ngày)',
-  noUpcoming: 'Không có giỗ hay sinh nhật nào trong 30 ngày tới.',
+  noUpcoming: 'Không có giỗ, sinh nhật hay ngày lễ nào trong 30 ngày tới.',
   converter: 'Đổi ngày âm ↔ dương',
 
   // pdf
@@ -306,6 +306,43 @@ export const vi = {
   onbZaloIos: 'Đang mở trong Zalo? Bấm "⋯" ở góc trên rồi chọn "Mở bằng trình duyệt" trước.',
   onbZaloAndroid: 'Đang mở trong Zalo? Bấm "⋮" ở góc trên rồi chọn "Mở bằng trình duyệt" trước.',
   onbDone: 'Xong, vào gia phả',
+  // chữ trước đây viết cứng trong code
+  weekdaysShort: 'T2,T3,T4,T5,T6,T7,CN',
+  you: 'Bạn',
+  deadShort: 'Đã mất',
+  lunarAbbr: 'ÂL',
+  birthOrderN: 'con thứ {n}',
+  generationLower: 'đời {n}',
+  pdfPrinted: 'In ngày {date}',
+  pdfSheetOf: ' · Tờ {i}/{n} (hàng {r}, cột {c} — ghép chồng mép)',
+  dateErrMonth: 'Tháng phải từ 1 đến 12',
+  dateErrLunarDay: 'Ngày âm lịch từ 1 đến 30',
+  dateErrDay: 'Ngày phải từ 1 đến 31',
+  dateErrYear: 'Năm không hợp lệ',
+  dateErrNeedMonth: 'Có ngày thì cần có tháng',
+  dateErrNoSuchDay: 'Ngày này không có trong lịch',
+  dateErrNoLeap: 'Năm {y} không có tháng {m} nhuận',
+  dateErrShortMonth: 'Ngày âm này không có (tháng thiếu)',
+
+  // ngày lễ
+  holiday: 'Ngày lễ',
+  country: 'Quốc gia (ngày lễ tự động)',
+  countryHint: 'Tự cập nhật lịch nghỉ mới nhất (Tết, 30/4, 2/9…)',
+  extraCountries: 'Bật thêm ngày lễ nước khác',
+  customHolidays: 'Ngày lễ riêng',
+  customHolidaysHint: 'Chỉ lưu trên máy này.',
+  addHoliday: 'Thêm ngày lễ',
+  editHoliday: 'Sửa ngày lễ',
+  holidayName: 'Tên ngày lễ',
+  holidayNamePlaceholder: 'vd: Họp họ, Giỗ tổ dòng họ',
+  holidayDate: 'Ngày',
+  repeatYearly: 'Hằng năm',
+  oneTime: 'Một lần',
+  needDayMonth: 'Cần nhập ngày và tháng',
+  needYear: 'Ngày một lần thì cần có năm',
+  lunarYearly: 'âm lịch · hằng năm',
+  solarYearly: 'dương lịch · hằng năm',
+  dayOff: 'nghỉ',
 } as const;
 
 export type MessageKey = keyof typeof vi;
