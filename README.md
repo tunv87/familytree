@@ -101,3 +101,14 @@ src/i18n/      tiếng Việt + tiếng Anh (đủ mọi câu; nút VN | EN ở 
 e2e/           Playwright
 tests-rules/   test security rules
 ```
+
+## SEO & trang hướng dẫn tĩnh
+
+- `index.html`: meta/Open Graph, JSON-LD (`WebApplication` + `FAQPage`) và một khối giới thiệu + FAQ
+  nằm sẵn trong `#root` — bot không chạy JS (GPTBot, PerplexityBot…) đọc được; React thay nó khi app
+  chạy. Sửa câu hỏi FAQ thì sửa **cả** JSON-LD lẫn phần chữ cho khớp.
+- `public/robots.txt`, `public/sitemap.xml` (thêm trang mới thì thêm vào sitemap, cập nhật `lastmod`).
+- Trang hướng dẫn HTML tĩnh (dùng chung `public/huong-dan.css`):
+  `cach-lam-gia-pha-dong-ho.html`, `cach-xung-ho-vai-ve-trong-ho.html`, `quan-ly-ngay-gio-am-lich.html`.
+  Không nằm trong cache offline của PWA (`globIgnores` / `navigateFallbackDenylist` trong `vite.config.ts`).
+- Ảnh chia sẻ `public/og-image.png`: `node scripts/make-og-image.mjs`.
