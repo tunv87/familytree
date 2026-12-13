@@ -44,6 +44,10 @@ export default defineConfig({
           '**/*.{js,css,html,svg,png}',
           '**/nunito-{latin,latin-ext,vietnamese}-*-normal-*.woff2',
         ],
+        // static SEO guide pages (public/*.html) and the share picture are not part of the app:
+        // keep them out of the offline cache and never answer them with the app's index.html
+        globIgnores: ['**/node_modules/**', 'cach-*.html', 'quan-ly-*.html', 'og-image.png'],
+        navigateFallbackDenylist: [/^\/(cach-|quan-ly-)[^/]*$/, /^\/(robots\.txt|sitemap\.xml)$/],
       },
     }),
   ],
