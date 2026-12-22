@@ -20,6 +20,7 @@ export const en: Record<MessageKey, string> = {
   treeHint: 'Browse every generation',
   calendar: 'Lunar calendar',
   calendarHint: 'Death anniversaries, birthdays',
+  calendarPublicHint: 'Lunar dates, holidays, lunar ↔ solar converter',
   invite: 'Invite family',
   inviteHint: 'Share a link via Zalo, Messenger',
 
