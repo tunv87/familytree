@@ -58,6 +58,13 @@ export function Home() {
                   : t('welcomeHint')}
           </div>
         </div>
+        <Card
+          emoji="📅"
+          title={t('calendar')}
+          hint={t('calendarPublicHint')}
+          onClick={() => navigate('/calendar')}
+          testId="home-calendar"
+        />
         <div className="grow" />
         <Card
           emoji="➕"

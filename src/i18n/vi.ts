@@ -13,6 +13,7 @@ export const vi = {
   treeHint: 'Xem các đời trong họ',
   calendar: 'Lịch âm dương',
   calendarHint: 'Ngày giỗ, sinh nhật',
+  calendarPublicHint: 'Ngày âm, ngày lễ, đổi âm ↔ dương',
   invite: 'Mời người thân',
   inviteHint: 'Gửi link qua Zalo, Messenger',
 

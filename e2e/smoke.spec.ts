@@ -9,6 +9,14 @@ test('UX-09 first open: invites to open a link or create a family', async ({ pag
   await expect(page.getByText('Cần đăng nhập Google')).toBeVisible();
 });
 
+test('UX-10 lunar calendar is public: usable without any family', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('home-new-family')).toBeVisible();
+  await page.getByTestId('home-calendar').click();
+  await expect(page.getByTestId('cal-grid')).toBeVisible();
+  await expect(page.getByTestId('day-detail')).toContainText('🌙');
+});
+
 test('UX-08 large text setting is remembered after reload', async ({ page }) => {
   await page.goto('/#/settings');
   const root = page.locator('html');
