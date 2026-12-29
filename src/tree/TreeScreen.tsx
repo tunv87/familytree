@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { searchPeople } from '../data/people';
+import { searchPeople, spousesOf } from '../data/people';
+import { withSiblingLinks } from '../data/siblings';
+import { clanIndex, clanName, linkedClans } from './clans';
+import { clanUrl } from './treeLinks';
 import { useT } from '../i18n';
 import { load, save } from '../lib/storage';
 import { TopBar } from '../ui/components';
@@ -17,7 +20,10 @@ import type { CurrentFamily } from '../data/current';
 
 export function TreeScreen() {
   const t = useT();
-  return <FamilyGate title={t('tree')}>{(fam) => <TreeView fam={fam} />}</FamilyGate>;
+  // a new view (another clan, or back) starts fresh: centred on the person it was opened for
+  const [params] = useSearchParams();
+  const view = params.get('root') ?? '';
+  return <FamilyGate title={t('tree')}>{(fam) => <TreeView key={view} fam={fam} />}</FamilyGate>;
 }
 
 function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
@@ -42,6 +48,34 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
     () => layoutTree(people, { collapsed, rootId: rootId ?? undefined, cardW: PHOTO_CARD_W }),
     [people, collapsed, rootId],
   );
+  // dòng họ: a clan other than the main one, opened from a spouse's "↗ Họ nhà ngoại" (QA 2.2)
+  const clans = clanIndex(withSiblingLinks(people, false));
+  const primary = layout.primaryRoot;
+  const current = layout.clanRoot ?? primary;
+  const clanView =
+    rootId && rootId === layout.clanRoot && rootId !== primary && clans.roots.includes(rootId)
+      ? rootId
+      : null;
+  const fromParam = params.get('from');
+  const backClan = fromParam && people[fromParam] && fromParam !== clanView ? fromParam : primary;
+  // the person who links this clan to the one we came from (Thu, wife of Quốc Bảo)
+  const bridge =
+    focusParam &&
+    clans.clanOf.get(focusParam) === clanView &&
+    spousesOf(people, focusParam).some((sp) => clans.clanOf.get(sp) !== clanView)
+      ? people[focusParam]
+      : null;
+  const clanTitle = clanView ? t('clanTitle', { clan: clanName(people, clanView) }) : null;
+  const openClan = (id: string, root: string) => navigate(clanUrl(people, root, id, current));
+  const goBackToClan = () => {
+    if (!backClan) return;
+    // centre on the husband / wife who links the two clans
+    const spouse =
+      focusParam && spousesOf(people, focusParam).find((s) => clans.clanOf.get(s) === backClan);
+    openClan(spouse || backClan, backClan);
+  };
+  const switchable = primary ? [primary, ...linkedClans(people, primary)] : [];
+
   // danh xưng on every card once the viewer has said who they are ("Đây là tôi")
   const { me: meMap, region } = useSettings();
   const meId = fam.id && meMap?.[fam.id] && people[meMap[fam.id]] ? meMap[fam.id] : null;
@@ -67,6 +101,12 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
   };
 
   const focus = (id: string) => {
+    // someone of another clan (found by search): open that clan's tree, centred on them
+    const clan = clans.clanOf.get(id);
+    if (clan && layout.otherClans.includes(clan)) {
+      navigate(clanUrl(people, clan, id, current));
+      return;
+    }
     // make sure the person is visible: expand every collapsed ancestor
     const next = new Set(collapsed);
     let changed = false;
@@ -109,16 +149,31 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
         <PdfDialog
           people={people}
           rootId={rootId ?? undefined}
+          viewing={
+            clanView
+              ? t('printingView', {
+                  view:
+                    bridge?.gender === 'f'
+                      ? t('maternalView', { clan: clanName(people, clanView) })
+                      : clanTitle!,
+                })
+              : undefined
+          }
           title={
-            rootId && people[rootId]
-              ? `${fam.family!.meta.name} — ${t('branchOf', { name: people[rootId].name })}`
-              : fam.family!.meta.name
+            clanView
+              ? `${fam.family!.meta.name} — ${clanTitle}`
+              : rootId && people[rootId]
+                ? `${fam.family!.meta.name} — ${t('branchOf', { name: people[rootId].name })}`
+                : fam.family!.meta.name
           }
           onClose={() => setPrinting(false)}
         />
       )}
       <TopBar
-        title={rootId && people[rootId] ? t('branchOf', { name: people[rootId].name }) : t('tree')}
+        title={
+          clanTitle ??
+          (rootId && people[rootId] ? t('branchOf', { name: people[rootId].name }) : t('tree'))
+        }
         right={
           <div className="topbar-actions">
             <button
@@ -142,6 +197,39 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
           </div>
         }
       />
+      {clanView && (
+        <div className="clan-banner" data-testid="clan-banner">
+          {backClan && (
+            <button className="btn secondary" data-testid="clan-back" onClick={goBackToClan}>
+              {t('backToClan', { clan: clanName(people, backClan) })}
+            </button>
+          )}
+          <span className="clan-viewing" data-testid="clan-viewing">
+            {bridge
+              ? t(bridge.gender === 'f' ? 'viewingClanOfWife' : 'viewingClanOfHusband', {
+                  clan: clanName(people, clanView),
+                  name: bridge.name,
+                })
+              : t('viewingClan', { clan: clanName(people, clanView) })}
+          </span>
+          {/* with only two clans the button above already switches between them */}
+          {switchable.length > 2 && (
+            <select
+              className="text-input clan-switch"
+              aria-label={t('switchClan')}
+              data-testid="clan-switch"
+              value={clanView}
+              onChange={(e) => openClan(e.target.value, e.target.value)}
+            >
+              {switchable.map((c) => (
+                <option key={c} value={c}>
+                  {t('clanPeople', { clan: clanName(people, c), n: clans.size.get(c) ?? 0 })}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
       {searching && (
         <div className="tree-search">
           <input
@@ -196,6 +284,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
                 navigate(`/p/${id}`, { state: { from: `/tree?${back}` } });
               }}
               onToggle={toggle}
+              onPortal={openClan}
               thumbs={thumbs}
               badges={badges}
               meId={meId}
@@ -238,7 +327,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
               </button>
             )}
           </div>
-          {rootId && (
+          {rootId && !clanView && (
             <button className="btn secondary tree-whole" onClick={() => setParams({})}>
               🌳 {t('wholeTree')}
             </button>

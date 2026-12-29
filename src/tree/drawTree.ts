@@ -37,6 +37,12 @@ function roundRect(
   ctx.closePath();
 }
 
+/** the colours of .tree-lines .tone-N in styles.css: one per marriage (QA 2.2) */
+const TONES = ['#5b7a99', '#a8843a', '#8a4f7d'];
+function toneColour(i: number | undefined): string | undefined {
+  return i === undefined ? undefined : TONES[i % TONES.length];
+}
+
 export function drawTree(
   ctx: CanvasRenderingContext2D,
   layout: TreeLayout,
@@ -47,21 +53,21 @@ export function drawTree(
   const CARD_W = layout.cardW;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = C.line;
   ctx.lineWidth = 2;
-  for (const pts of layout.lines) {
+  layout.lines.forEach((pts, li) => {
+    ctx.strokeStyle = toneColour(layout.lineTones?.[li]) ?? C.line;
     ctx.beginPath();
     pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
     ctx.stroke();
-  }
-  ctx.strokeStyle = C.marriage;
+  });
   ctx.lineWidth = 3;
-  for (const [x1, y1, x2, y2] of layout.marriages) {
+  layout.marriages.forEach(([x1, y1, x2, y2], mi) => {
+    ctx.strokeStyle = toneColour(layout.marriageTones?.[mi]) ?? C.marriage;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-  }
+  });
   ctx.textBaseline = 'alphabetic';
   for (const n of layout.nodes) {
     const p = people[n.id];

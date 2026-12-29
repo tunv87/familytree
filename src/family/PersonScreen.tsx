@@ -30,6 +30,7 @@ import { makeAvatar, savePhoto } from '../data/photos';
 import { BigAvatar } from '../ui/Avatar';
 import { PersonRow } from '../ui/PersonRow';
 import { showToast } from '../ui/toast';
+import { treeLinks } from '../tree/treeLinks';
 import { KinshipCard } from './KinshipCard';
 import { FamilyGate } from './useFamilyGate';
 
@@ -109,6 +110,7 @@ function PersonView({
   const spouses = spousesOf(people, pid);
   const children = childrenOf(linked, pid);
   const siblings = siblingsOf(linked, pid);
+  const links = treeLinks(people, pid);
   const childGenderLabel = (id: string) =>
     people[id].order ? t('birthOrderN', { n: people[id].order! }) : undefined;
   return (
@@ -184,9 +186,9 @@ function PersonView({
         <button
           className="btn secondary"
           data-testid="show-on-tree"
-          onClick={() => navigate(`/tree?focus=${pid}`)}
+          onClick={() => navigate(links.onTree)}
         >
-          🌳 {t('showOnTree')}
+          🌳 {t(links.onMain && links.manyClans ? 'onMainTree' : 'showOnTree')}
         </button>
         <button
           className="btn secondary"
@@ -196,6 +198,16 @@ function PersonView({
           🌿 {t('showBranch')}
         </button>
       </div>
+      {links.spouseClans.map((c) => (
+        <button
+          key={c.spouseId}
+          className="btn secondary"
+          data-testid={`spouse-clan-${c.spouseId}`}
+          onClick={() => navigate(c.url)}
+        >
+          🌳 {t(c.gender === 'm' ? 'husbandClanTree' : 'wifeClanTree')}
+        </button>
+      ))}
 
       <Relatives title={t('parents')} ids={parents} people={people} />
       <Relatives title={t('spouses')} ids={spouses} people={people} />

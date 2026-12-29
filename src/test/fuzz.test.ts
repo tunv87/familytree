@@ -20,6 +20,7 @@ import type { FamilyDate, Person } from '../data/types';
 import { jdFromDate, jdToDate, lunarToSolar, solarToLunar } from '../lib/lunar';
 import { computeGenerations, topGenerationOf } from '../data/generations';
 import { kinship } from '../data/kinship';
+import { clanIndex } from '../tree/clans';
 import { CARD_W, layoutTree } from '../tree/layout';
 import { planPdf } from '../tree/pdfPlan';
 
@@ -55,7 +56,15 @@ describe('CR-07 fuzz: tree layout', () => {
       const layout = layoutTree(people);
       const ids = layout.nodes.map((n) => n.id);
       expect(new Set(ids).size).toBe(ids.length);
-      expect(ids.sort()).toEqual(Object.keys(people).sort());
+      // everyone is drawn, or belongs to a clan married into one drawn (opened from its link)
+      const drawn = new Set(ids);
+      const { clanOf } = clanIndex(people);
+      for (const id of Object.keys(people))
+        if (!drawn.has(id)) expect(layout.otherClans).toContain(clanOf.get(id));
+      for (const c of layout.otherClans) {
+        const view = layoutTree(people, { rootId: c }).nodes.map((n) => n.id);
+        expect(new Set(view).size).toBe(view.length);
+      }
       const rows = new Map<number, number[]>();
       for (const n of layout.nodes) rows.set(n.y, [...(rows.get(n.y) ?? []), n.x]);
       for (const xs of rows.values()) {
