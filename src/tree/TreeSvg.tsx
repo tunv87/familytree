@@ -3,7 +3,8 @@ import { t } from '../i18n';
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
 import { cardContent, cardSubtitle, LINE_H, SUB_H } from './card';
-import { CARD_H, type TreeLayout } from './layout';
+import type { Person } from '../data/types';
+import { CARD_H, type TreeLayout, type TreeNode } from './layout';
 
 /** Draws a laid-out tree. Colours come from CSS classes (see .tree-* in styles.css). */
 export function TreeSvg({
@@ -12,6 +13,7 @@ export function TreeSvg({
   focusId,
   onSelect,
   onToggle,
+  onPortal,
   thumbs = {},
   badges = {},
   meId = null,
@@ -27,6 +29,8 @@ export function TreeSvg({
   focusId?: string | null;
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
+  /** opens the clan of a spouse who married in from another clan of the file */
+  onPortal?: (id: string, rootId: string) => void;
 }) {
   const CARD_W = layout.cardW;
   return (
@@ -39,12 +43,16 @@ export function TreeSvg({
     >
       <g className="tree-lines">
         {layout.lines.map((pts, i) => (
-          <polyline key={i} points={pts.map((p) => p.join(',')).join(' ')} />
+          <polyline
+            key={i}
+            points={pts.map((p) => p.join(',')).join(' ')}
+            className={tone(layout.lineTones[i])}
+          />
         ))}
       </g>
       <g className="tree-marriages">
         {layout.marriages.map(([x1, y1, x2, y2], i) => (
-          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} />
+          <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} className={tone(layout.marriageTones[i])} />
         ))}
       </g>
       {layout.nodes.map((n) => {
@@ -54,6 +62,7 @@ export function TreeSvg({
         const isMe = meId === n.id;
         const badge = isMe ? t('you') : badges[n.id];
         const thumb = thumbs[n.id];
+        const portal = n.portal && onPortal ? portalLabel(n, p.gender, layout.primaryRoot) : null;
         return (
           // the card and its (−)/(+) are siblings, not nested: two separate buttons for screen
           // readers and keyboards (axe: nested-interactive)
@@ -150,11 +159,50 @@ export function TreeSvg({
                 <text y={5}>{n.collapsed ? '+' : '−'}</text>
               </g>
             )}
+            {portal && (
+              <g
+                className={`tree-portal${n.tone !== undefined ? ` ${tone(n.tone)}` : ''}`}
+                transform={`translate(${(CARD_W - badgeWidth(portal)) / 2},${CARD_H - 11})`}
+                data-testid={`portal-${n.id}`}
+                role="link"
+                tabIndex={0}
+                aria-label={`${portal}: ${p.name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPortal!(n.id, n.portal!.rootId);
+                }}
+                onKeyDown={onKeys(() => onPortal!(n.id, n.portal!.rootId))}
+              >
+                {/* a taller invisible hit area, for fingers */}
+                <rect className="hit" x={-4} y={-11} width={badgeWidth(portal) + 8} height={44} />
+                <rect width={badgeWidth(portal)} height={22} rx={11} />
+                <text x={badgeWidth(portal) / 2} y={16} textAnchor="middle">
+                  {portal}
+                </text>
+              </g>
+            )}
           </g>
         );
       })}
     </svg>
   );
+}
+
+/** "↗ Họ nhà ngoại (7)" on a wife from another clan; "↗ Về họ chồng" back to the main one. */
+export function portalLabel(
+  n: TreeNode,
+  gender: Person['gender'],
+  primaryRoot: string | undefined,
+): string | null {
+  if (!n.portal) return null;
+  if (n.portal.rootId === primaryRoot)
+    return t(gender === 'f' ? 'portalBackWife' : 'portalBackHusband');
+  return t(gender === 'm' ? 'portalHusband' : 'portalWife', { n: n.portal.count });
+}
+
+/** CSS class of one marriage's colour (people with two or more spouses). */
+function tone(i: number | undefined): string | undefined {
+  return i === undefined ? undefined : `tone-${i % 3}`;
 }
 
 /** Enter / Space act like a tap, for keyboard and switch-access users (QA 1.6). */

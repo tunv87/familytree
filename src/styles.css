@@ -687,6 +687,93 @@ select.text-input {
   stroke-width: 3;
 }
 
+/* one colour per marriage when a person has two or more spouses (QA 2.2) */
+.tree-lines polyline.tone-0,
+.tree-marriages line.tone-0 {
+  stroke: #5b7a99; /* xanh lam dịu */
+}
+.tree-lines polyline.tone-1,
+.tree-marriages line.tone-1 {
+  stroke: #a8843a; /* vàng đất */
+}
+.tree-lines polyline.tone-2,
+.tree-marriages line.tone-2 {
+  stroke: #8a4f7d; /* mận */
+}
+
+/* "← Về Họ Trần | Đang xem: Họ Hoàng (nhà ngoại của …)" above another clan's tree */
+.clan-banner {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.clan-banner .btn {
+  min-height: 44px;
+  width: auto;
+  padding: 0 14px;
+  font-size: 0.85em;
+}
+.clan-viewing {
+  flex: 1 1 200px;
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.clan-switch {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 4px 10px;
+  font-size: 0.85em;
+}
+@media (max-width: 639px) {
+  /* phone: the two buttons on one row, what is on screen below them in small type */
+  .clan-banner {
+    gap: 6px 8px;
+    padding: 6px 10px;
+  }
+  .clan-viewing {
+    order: 3;
+    flex-basis: 100%;
+    font-size: 0.75em;
+  }
+  .clan-switch {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* "↗ Họ nhà ngoại (7)": opens the clan a spouse comes from */
+.tree-portal {
+  cursor: pointer;
+}
+.tree-portal .hit {
+  fill: transparent;
+  stroke: none;
+}
+.tree-portal rect:not(.hit) {
+  fill: var(--surface);
+  stroke: var(--primary);
+  stroke-width: 1.5;
+}
+.tree-portal text {
+  fill: var(--primary);
+  font-size: 13px;
+  font-weight: 800;
+}
+.tree-portal:focus {
+  outline: none;
+}
+.tree-portal:focus-visible rect:not(.hit) {
+  stroke-width: 3;
+}
+
 .tree-card {
   cursor: pointer;
 }

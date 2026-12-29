@@ -13,10 +13,13 @@ export function PdfDialog({
   people,
   rootId,
   title,
+  viewing,
   onClose,
 }: {
   people: People;
   rootId?: string;
+  /** "In cây đang xem: Họ Hoàng (nhà ngoại)" when another clan is on screen */
+  viewing?: string;
   title: string;
   onClose: () => void;
 }) {
@@ -67,6 +70,11 @@ export function PdfDialog({
   return (
     <Modal onClose={progress ? undefined : onClose}>
       <h2>🖨️ {t('printPdf')}</h2>
+      {viewing && (
+        <p className="muted" data-testid="pdf-viewing">
+          {viewing}
+        </p>
+      )}
       <div className="field">
         <span>{t('paper')}</span>
         <div className="segmented">

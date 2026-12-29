@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { People } from '../data/people';
 import type { Person } from '../data/types';
-import { CARD_W, countDescendants, findRoots, layoutTree, wrapName } from './layout';
+import { DEMO_PEOPLE } from '../demo/sample';
+import { clanIndex } from './clans';
+import { CARD_W, countDescendants, findRoots, layoutTree, SPOUSE_GAP, wrapName } from './layout';
 
 const P = (name: string, gender: Person['gender'], extra: Partial<Person> = {}): Person => ({
   name,
@@ -147,5 +149,85 @@ describe('LG-05 wrapName', () => {
     expect(lines).toHaveLength(2);
     for (const l of lines) expect([...l.replace(/…$/, '')].length).toBeLessThanOrEqual(17);
     expect(lines[1]).toMatch(/…$/);
+  });
+});
+
+describe('QA 2.2 a wife from another clan of the file (gia phả mẫu: họ Trần + họ Hoàng)', () => {
+  const people = DEMO_PEOPLE;
+  const whole = layoutTree(people);
+  const at = (l: ReturnType<typeof layoutTree>, id: string) => l.nodes.find((n) => n.id === id);
+
+  it('the sample has 26 people: 19 in họ Trần and 7 in họ Hoàng', () => {
+    expect(Object.keys(people)).toHaveLength(26);
+    expect(clanIndex(people).size.get('p01')).toBe(19);
+    expect(clanIndex(people).size.get('p20')).toBe(7);
+  });
+
+  it('Hoàng Thị Thu stands beside her husband, with a link to her clan (7 people)', () => {
+    const bao = at(whole, 'p09')!;
+    const thu = at(whole, 'p19')!;
+    expect(thu.y).toBe(bao.y);
+    expect(thu.x).toBe(bao.x + CARD_W + SPOUSE_GAP);
+    expect(thu.portal).toEqual({ rootId: 'p20', count: 7 });
+    expect(thu.hasChildren).toBe(false);
+  });
+
+  it('the main view draws họ Trần only; họ Hoàng is one tap away', () => {
+    expect(whole.clanRoot).toBe('p01');
+    expect(whole.otherClans).toEqual(['p20']);
+    expect(whole.nodes.map((n) => n.id).sort()).toEqual(
+      [
+        ...Object.keys(people).filter((id) => clanIndex(people).clanOf.get(id) === 'p01'),
+        'p19',
+      ].sort(),
+    );
+    expect(overlaps(whole)).toEqual([]);
+  });
+
+  it('no (−) without children drawn under it', () => {
+    // two cousins married: their children hang under the husband; the wife, drawn in her own
+    // place, has nobody under her and gets no (−), collapsed or not
+    const cousins: People = {
+      ...family,
+      giang: { ...family.giang, spouses: { lan: true } },
+      lan: { ...family.lan, spouses: { giang: true } },
+      be: P('Bé', 'f', { fatherId: 'giang', motherId: 'lan' }),
+    };
+    for (const collapsed of [new Set<string>(), new Set(['lan'])]) {
+      const l = layoutTree(cousins, { collapsed });
+      const lan = at(l, 'lan')!;
+      expect(lan.inLaw).toBe(false);
+      expect(lan.hasChildren).toBe(false);
+      expect(at(l, 'giang')!.hasChildren).toBe(true);
+    }
+    expect(at(whole, 'p19')!.hasChildren).toBe(false);
+  });
+
+  it("họ Hoàng's own tree: Thu under her parents, her husband beside her linking back", () => {
+    const hoang = layoutTree(people, { rootId: 'p20' });
+    expect(hoang.clanRoot).toBe('p20');
+    expect(hoang.otherClans).toEqual(['p01']);
+    expect(at(hoang, 'p19')!.inLaw).toBe(false);
+    expect(at(hoang, 'p09')!.portal).toEqual({ rootId: 'p01', count: 19 });
+    for (const id of ['p20', 'p21', 'p22', 'p23', 'p24', 'p25', 'p15', 'p16'])
+      expect(at(hoang, id), id).toBeDefined();
+    expect(overlaps(hoang)).toEqual([]);
+  });
+
+  it('a husband with two wives: each marriage and its children get their own colour', () => {
+    const two: People = {
+      ...family,
+      an: { ...family.an, spouses: { binh: true, chi: true } },
+      chi: P('Chi', 'f', { spouses: { an: true } }),
+      tu: P('Tư', 'm', { fatherId: 'an', motherId: 'chi' }),
+    };
+    const l = layoutTree(two);
+    expect(at(l, 'binh')!.tone).toBe(0);
+    expect(at(l, 'chi')!.tone).toBe(1);
+    expect(l.marriageTones).toEqual(expect.arrayContaining([0, 1]));
+    expect(l.lineTones).toContain(1);
+    expect(overlaps(l)).toEqual([]);
+    // one marriage: no colours
+    expect(layoutTree(family).lineTones.every((t) => t === undefined)).toBe(true);
   });
 });
