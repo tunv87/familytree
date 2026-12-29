@@ -5,6 +5,7 @@
  * into the family beside them (a "unit"); the unit's children hang below, in birth
  * order. Every person is drawn once, even when two relatives married each other.
  */
+import type { Generations } from '../data/generations';
 import { childrenOf, spousesOf, type People } from '../data/people';
 import { clanIndex, findRoots, linkedClans } from './clans';
 import { withSiblingLinks } from '../data/siblings';
@@ -36,6 +37,17 @@ export interface TreeNode {
   tone?: number;
 }
 
+/** One row of the tree: a generation, for the "Đời N" labels (QA 2.1). */
+export interface GenerationRow {
+  /** "đời thứ" (the family's own numbering; in another clan's tree, counted from its root) */
+  genNumber: number;
+  yTop: number;
+  yCenter: number;
+  yBottom: number;
+  /** people drawn in this row */
+  count: number;
+}
+
 export interface TreeLayout {
   nodes: TreeNode[];
   /** polylines, each a list of [x, y] points */
@@ -50,6 +62,10 @@ export interface TreeLayout {
   primaryRoot?: string;
   /** clans joined by marriage to the ones drawn, reached through the spouse's link */
   otherClans: string[];
+  /** the rows, top to bottom */
+  generations: GenerationRow[];
+  /** room kept on the left for the generation labels (PDF), in px */
+  gutter: number;
   width: number;
   height: number;
   /** width of every card in this layout (CARD_W, or PHOTO_CARD_W with photos) */
@@ -162,7 +178,15 @@ function measure(u: Unit, cardW: number): number {
 
 export function layoutTree(
   people: People,
-  opts: { collapsed?: ReadonlySet<string>; rootId?: string; cardW?: number } = {},
+  opts: {
+    collapsed?: ReadonlySet<string>;
+    rootId?: string;
+    cardW?: number;
+    /** "đời thứ" by person (familyGenerations), for the row labels */
+    generations?: Generations;
+    /** room on the left for the labels (the PDF draws them there) */
+    gutter?: number;
+  } = {},
 ): TreeLayout {
   // a brother or sister linked directly stands with the others under their parents, when one of
   // them has parents in the family (siblings.ts); no made-up parent is ever drawn
@@ -290,14 +314,20 @@ export function layoutTree(
     });
   };
 
-  let left = MARGIN;
+  const gutter = opts.gutter ?? 0;
+  let left = MARGIN + gutter;
   for (const u of units) {
     measure(u, CARD_W);
     place(u, left, 0);
     left += u.width + SIBLING_GAP * 2;
   }
+  // another clan's own tree counts its generations from its own root (Họ Hoàng: đời 1)
+  const ownCount = Boolean(opts.rootId) && clanRoot === opts.rootId && clanRoot !== clans.roots[0];
+  const generations = generationRows(nodes, maxDepth, ownCount ? undefined : opts.generations);
   return {
     nodes,
+    generations,
+    gutter,
     lines,
     marriages,
     lineTones,
@@ -309,6 +339,36 @@ export function layoutTree(
     height: MARGIN * 2 + (maxDepth + 1) * CARD_H + maxDepth * ROW_GAP,
     cardW: CARD_W,
   };
+}
+
+function generationRows(
+  nodes: TreeNode[],
+  maxDepth: number,
+  gens: Generations | undefined,
+): GenerationRow[] {
+  const rows: GenerationRow[] = [];
+  for (let depth = 0; depth <= maxDepth; depth++) {
+    const row = nodes.filter((n) => n.depth === depth);
+    if (row.length === 0) continue;
+    // the number most people of the row have (a spouse from elsewhere may be counted apart)
+    const tally = new Map<number, number>();
+    for (const n of row) {
+      const g = gens?.[n.id];
+      if (g !== undefined) tally.set(g, (tally.get(g) ?? 0) + 1);
+    }
+    const best = [...tally].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0];
+    const prev = rows[rows.length - 1];
+    const genNumber = best ?? (prev ? prev.genNumber + 1 : depth + 1);
+    const yTop = row[0].y;
+    rows.push({
+      genNumber,
+      yTop,
+      yCenter: yTop + CARD_H / 2,
+      yBottom: yTop + CARD_H,
+      count: row.length,
+    });
+  }
+  return rows;
 }
 
 /** Splits a name into at most `maxLines` lines of about `perLine` characters. */

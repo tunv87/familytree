@@ -41,6 +41,13 @@ export function TreeSvg({
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       data-testid="tree-svg"
     >
+      {/* a faint dashed line between two generations (QA 2.1) */}
+      <g className="tree-gen-sep" aria-hidden>
+        {layout.generations.slice(1).map((g, i) => {
+          const y = (layout.generations[i].yBottom + g.yTop) / 2;
+          return <line key={g.yTop} x1={0} y1={y} x2={layout.width} y2={y} />;
+        })}
+      </g>
       <g className="tree-lines">
         {layout.lines.map((pts, i) => (
           <polyline

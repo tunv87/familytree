@@ -1798,3 +1798,65 @@ select.text-input {
 .demo-banner .demo-exit {
   min-width: 44px;
 }
+
+/* "Đời N" beside the tree (QA 2.1): a column of its own, so a label never covers a card */
+.tree-wrap {
+  --rail-w: 72px;
+}
+@media (max-width: 639px) {
+  .tree-wrap {
+    --rail-w: 34px;
+  }
+}
+.panzoom.has-rail {
+  left: var(--rail-w);
+}
+.gen-rail {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--rail-w);
+  overflow: hidden;
+  pointer-events: none;
+  border-right: 1px dashed rgba(31, 41, 55, 0.12);
+  background: #fbf6ec;
+}
+.gen-label {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  transform: translateY(-50%);
+  text-align: center;
+  font-weight: 800;
+  font-size: 0.65em;
+  line-height: 1.2;
+  color: var(--primary);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 0;
+  white-space: nowrap;
+}
+.gen-short {
+  display: none;
+}
+@media (max-width: 639px) {
+  .gen-long {
+    display: none;
+  }
+  .gen-short {
+    display: inline;
+  }
+  .gen-label {
+    left: 2px;
+    right: 2px;
+    font-size: 0.6em;
+  }
+}
+.tree-gen-sep line {
+  stroke: #1f2937;
+  stroke-opacity: 0.12;
+  stroke-width: 1;
+  stroke-dasharray: 6 6;
+}

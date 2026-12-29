@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import type { People } from '../data/people';
 import type { Person } from '../data/types';
-import { DEMO_PEOPLE } from '../demo/sample';
+import { familyGenerations } from '../data/generations';
+import { DEMO_FAMILY, DEMO_PEOPLE } from '../demo/sample';
 import { clanIndex } from './clans';
-import { CARD_W, countDescendants, findRoots, layoutTree, SPOUSE_GAP, wrapName } from './layout';
+import {
+  CARD_H,
+  CARD_W,
+  countDescendants,
+  findRoots,
+  layoutTree,
+  SPOUSE_GAP,
+  wrapName,
+} from './layout';
 
 const P = (name: string, gender: Person['gender'], extra: Partial<Person> = {}): Person => ({
   name,
@@ -229,5 +238,40 @@ describe('QA 2.2 a wife from another clan of the file (gia phả mẫu: họ Tr�
     expect(overlaps(l)).toEqual([]);
     // one marriage: no colours
     expect(layoutTree(family).lineTones.every((t) => t === undefined)).toBe(true);
+  });
+});
+
+describe('QA 2.1 generation rows', () => {
+  const gens = familyGenerations(DEMO_FAMILY);
+  const nums = (l: ReturnType<typeof layoutTree>) => l.generations.map((g) => g.genNumber);
+
+  it('one row per generation, numbered like the family (đời 1 → 4)', () => {
+    const l = layoutTree(DEMO_PEOPLE, { generations: gens });
+    expect(nums(l)).toEqual([1, 2, 3, 4]);
+    const [r1, r2] = l.generations;
+    expect(r1.yCenter).toBe(r1.yTop + CARD_H / 2);
+    expect(r2.yTop).toBeGreaterThan(r1.yBottom);
+    expect(r1.count).toBe(2);
+    expect(l.generations.reduce((a, g) => a + g.count, 0)).toBe(l.nodes.length);
+  });
+
+  it("a branch keeps the family's numbers (nhánh ông Hùng starts at đời 2)", () => {
+    expect(nums(layoutTree(DEMO_PEOPLE, { rootId: 'p05', generations: gens }))).toEqual([2, 3, 4]);
+  });
+
+  it("another clan's tree counts from its own root (Họ Hoàng: đời 1 → 3)", () => {
+    expect(nums(layoutTree(DEMO_PEOPLE, { rootId: 'p20', generations: gens }))).toEqual([1, 2, 3]);
+  });
+
+  it('without numbers: 1, 2, 3… from the top', () => {
+    expect(nums(layoutTree(family))).toEqual([1, 2, 3]);
+  });
+
+  it('a gutter moves the whole tree right, keeping room for the labels', () => {
+    const plain = layoutTree(DEMO_PEOPLE);
+    const wide = layoutTree(DEMO_PEOPLE, { gutter: 70 });
+    expect(wide.nodes[0].x).toBe(plain.nodes[0].x + 70);
+    expect(wide.width).toBe(plain.width + 70);
+    expect(Math.min(...wide.nodes.map((n) => n.x))).toBeGreaterThanOrEqual(70);
   });
 });
