@@ -4,6 +4,7 @@ import {
   countryHolidays,
   customHolidays,
   holidaysInYear,
+  mergeSameName,
   upcomingHolidays,
   type CountryCode,
 } from '.';
@@ -155,5 +156,77 @@ describe('HOL-06 combining and custom holidays', () => {
     expect(tet).toHaveLength(1);
     expect(tet[0].date).toEqual({ day: 4, month: 2, year: 2027 });
     expect(tet[0].until).toEqual({ day: 10, month: 2, year: 2027 });
+  });
+});
+
+describe('QA 3.3 lunar feasts, observances and merged rows', () => {
+  const base = { country: 'US' as const, extraCountries: [], customHolidays: [] };
+  const on = <T extends { date: { day: number; month: number } }>(list: T[], d: string) =>
+    list.filter((h) => `${h.date.day}/${h.date.month}` === d);
+
+  it('Tết is named on mùng 1–3 even when the US is chosen', () => {
+    const y27 = holidaysInYear(base, 2027);
+    // Tết Đinh Mùi: mùng 1 = 6/2/2027
+    expect(on(y27, '6/2').map((h) => h.name.vi)).toContain('Tết Nguyên Đán (mùng 1)');
+    expect(on(y27, '6/2')[0].kind).toBe('tet');
+    expect(on(y27, '8/2').map((h) => h.name.vi)).toContain('Tết Nguyên Đán (mùng 3)');
+    // the rest of the feasts, lunar dates as Việt Nam counts them
+    const names = y27.filter((h) => h.country === 'trad').map((h) => h.name.vi);
+    for (const n of [
+      'Rằm tháng Giêng',
+      'Tết Hàn Thực',
+      'Lễ Phật Đản',
+      'Tết Đoan Ngọ',
+      'Lễ Vu Lan',
+      'Tết Trung Thu',
+      'Ông Công',
+    ])
+      expect(names.some((x) => x.startsWith(n))).toBe(true);
+    // Trung Thu 2027 = 15/8 âm = 15/9/2027, named but not a day off
+    const tt = on(y27, '15/9').find((h) => h.name.vi === 'Tết Trung Thu')!;
+    expect(tt.kind).toBe('observance');
+  });
+
+  it('turning the layer off removes them; "no national holidays" keeps only the feasts', () => {
+    expect(
+      holidaysInYear({ ...base, traditional: false }, 2027).some((h) => h.country === 'trad'),
+    ).toBe(false);
+    const lunarOnly = holidaysInYear({ ...base, national: false }, 2027);
+    expect(lunarOnly.every((h) => h.country === 'trad')).toBe(true);
+  });
+
+  it('in Việt Nam a Tết day the state gives is not listed twice', () => {
+    const vn = holidaysInYear({ ...base, country: 'VN' }, 2027);
+    expect(on(vn, '6/2').filter((h) => /mùng 1/.test(h.name.vi))).toHaveLength(1);
+  });
+
+  it('VN: 20/10, 20/11, 27/7, 24/11 are observances, not days off', () => {
+    const vn = countryHolidays('VN', 2027);
+    for (const d of ['20/10', '20/11', '27/7', '24/11']) {
+      const hit = on(vn, d);
+      expect(hit.length, d).toBe(1);
+      expect(hit[0].kind, d).toBe('observance');
+    }
+    expect(on(vn, '30/4')[0].kind).toBe('public');
+  });
+
+  it('the same holiday in several countries is one row with every flag', () => {
+    const list = holidaysInYear({ ...base, country: 'VN', extraCountries: ['US', 'AU'] }, 2027);
+    const merged = mergeSameName(on(list, '1/1'));
+    expect(merged).toHaveLength(1);
+    expect(merged[0].countries).toEqual(['VN', 'US', 'AU']);
+    expect(merged[0].name.vi).toBe('Tết Dương lịch');
+  });
+
+  it('upcoming: the lunar Tết days are one row abroad', () => {
+    const up = upcomingHolidays(
+      { ...base, traditional: true },
+      { day: 1, month: 2, year: 2027 },
+      30,
+    );
+    const tet = up.filter((h) => h.country === 'trad' && h.kind === 'tet');
+    expect(tet).toHaveLength(1);
+    expect(tet[0].name.vi).toBe('Tết Nguyên Đán');
+    expect(tet[0].until).toEqual({ day: 8, month: 2, year: 2027 });
   });
 });
