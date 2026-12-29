@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /** Draws a laid-out tree on a 2D canvas (used for the printable PDF). Mirrors TreeSvg. */
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
@@ -43,6 +44,9 @@ function toneColour(i: number | undefined): string | undefined {
   return i === undefined ? undefined : TONES[i % TONES.length];
 }
 
+/** room on the left of a printed tree for "Đời 1", "Đời 2"… (QA 2.1) */
+export const GEN_GUTTER = 72;
+
 export function drawTree(
   ctx: CanvasRenderingContext2D,
   layout: TreeLayout,
@@ -51,6 +55,28 @@ export function drawTree(
   photos: Record<string, CanvasImageSource> = {},
 ) {
   const CARD_W = layout.cardW;
+  // the generation labels in the left margin, and a faint dashed line between generations
+  if (layout.gutter > 0) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(31, 41, 55, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([6, 6]);
+    layout.generations.slice(1).forEach((g, i) => {
+      const y = (layout.generations[i].yBottom + g.yTop) / 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(layout.width, y);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#a8322d';
+    ctx.font = `800 15px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const g of layout.generations)
+      ctx.fillText(t('genLabel', { n: g.genNumber }), 6, g.yCenter);
+    ctx.restore();
+  }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 2;

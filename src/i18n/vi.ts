@@ -162,6 +162,9 @@ export const vi = {
   // tree
   branchOf: 'Nhánh {name}',
   wholeTree: 'Xem cả cây',
+  genLabel: 'Đời {n}',
+  genChip: 'Đ{n}',
+  genCount: 'Đời {n}: {count} người',
   portalWife: '↗ Họ nhà ngoại ({n})',
   portalHusband: '↗ Họ bên chồng ({n})',
   portalBackHusband: '↗ Về họ chồng',

@@ -165,6 +165,9 @@ export const en: Record<MessageKey, string> = {
   // tree
   branchOf: 'Branch of {name}',
   wholeTree: 'Whole tree',
+  genLabel: 'Gen {n}',
+  genChip: 'G{n}',
+  genCount: 'Generation {n}: {count} people',
   portalWife: '↗ Her family ({n})',
   portalHusband: '↗ His family ({n})',
   portalBackHusband: '↗ Back to his family',

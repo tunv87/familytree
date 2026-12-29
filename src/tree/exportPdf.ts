@@ -2,7 +2,8 @@ import { jsPDF } from 'jspdf';
 import type { People } from '../data/people';
 import { t } from '../i18n';
 import { createLogger } from '../lib/logger';
-import { drawTree, FONT } from './drawTree';
+import type { Generations } from '../data/generations';
+import { drawTree, FONT, GEN_GUTTER } from './drawTree';
 import { CARD_W, layoutTree, PHOTO_CARD_W } from './layout';
 import { HEADER_MM, MARGIN_MM, PAPER_MM, planPdf, type Paper, type PdfMode } from './pdfPlan';
 
@@ -13,6 +14,8 @@ const PX_PER_MM = DPI / 25.4;
 export interface PdfOptions {
   people: People;
   rootId?: string;
+  /** "đời thứ" by person, for the labels in the left margin */
+  generations?: Generations;
   title: string;
   paper: Paper;
   mode: PdfMode;
@@ -33,6 +36,8 @@ export async function exportTreePdf(o: PdfOptions): Promise<{ blob: Blob; pages:
   const layout = layoutTree(o.people, {
     rootId: o.rootId,
     cardW: o.withPhotos ? PHOTO_CARD_W : CARD_W,
+    generations: o.generations,
+    gutter: GEN_GUTTER,
   });
   const photos = o.withPhotos
     ? await decodeThumbs(

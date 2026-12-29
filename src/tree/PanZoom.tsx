@@ -14,7 +14,7 @@ export interface PanZoomHandle {
   centerOn: (x: number, y: number, scale?: number) => void;
 }
 
-interface View {
+export interface View {
   s: number;
   x: number;
   y: number;
@@ -34,12 +34,15 @@ export function PanZoom({
   children,
   handleRef,
   initial,
+  rail,
 }: {
   width: number;
   height: number;
   children: ReactNode;
   handleRef?: Ref<PanZoomHandle>;
   initial?: { x: number; y: number } | null;
+  /** a column on the left, outside the moving area, that follows the view (the "Đời N" labels) */
+  rail?: (view: View) => ReactNode;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ s: 1, x: 0, y: 0 });
@@ -140,28 +143,35 @@ export function PanZoom({
   };
 
   return (
-    <div
-      ref={box}
-      className="panzoom"
-      data-testid="panzoom"
-      data-scale={view.s.toFixed(3)}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={onPointerUp}
-      onClickCapture={(e) => {
-        if (suppressClick.current) {
-          e.stopPropagation();
-          suppressClick.current = false;
-        }
-      }}
-    >
+    <>
+      {rail && (
+        <div className="gen-rail" data-testid="gen-rail">
+          {rail(view)}
+        </div>
+      )}
       <div
-        className="panzoom-content"
-        style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+        ref={box}
+        className={`panzoom${rail ? ' has-rail' : ''}`}
+        data-testid="panzoom"
+        data-scale={view.s.toFixed(3)}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+        onClickCapture={(e) => {
+          if (suppressClick.current) {
+            e.stopPropagation();
+            suppressClick.current = false;
+          }
+        }}
       >
-        {children}
+        <div
+          className="panzoom-content"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
