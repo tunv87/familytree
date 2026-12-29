@@ -91,7 +91,10 @@ async function prepare(page: Page): Promise<Screen[]> {
       name: 'onboarding-3',
       open: async (p) => {
         await p.getByTestId('onb-not-in-tree').click();
-        await expect(p.getByTestId('onb-install-steps')).toBeVisible();
+        // a phone: "add to home screen" steps; a computer: a bookmark (QA 3.2)
+        await expect(
+          p.getByTestId('onb-install-steps').or(p.getByTestId('onb-bookmark')),
+        ).toBeVisible();
         // leave the guide so the next screens open normally
         await p.evaluate(() => localStorage.setItem('ft:onboarded', '{"all":true}'));
       },

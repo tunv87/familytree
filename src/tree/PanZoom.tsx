@@ -40,7 +40,7 @@ export function PanZoom({
   height: number;
   children: ReactNode;
   handleRef?: Ref<PanZoomHandle>;
-  initial?: { x: number; y: number } | null;
+  initial?: { x: number; y: number; scale?: number } | null;
   /** a column on the left, outside the moving area, that follows the view (the "Đời N" labels) */
   rail?: (view: View) => ReactNode;
 }) {
@@ -92,7 +92,7 @@ export function PanZoom({
   useEffect(() => {
     if (didInit.current) return;
     didInit.current = true;
-    if (initial) centerOn(initial.x, initial.y, 1);
+    if (initial) centerOn(initial.x, initial.y, initial.scale ?? 1);
     else fit();
   }, [fit, centerOn, initial]);
 
