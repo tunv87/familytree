@@ -12,6 +12,7 @@ import { RelationsScreen } from '../family/RelationsScreen';
 import { createLogger } from '../lib/logger';
 import { Toaster } from '../ui/toast';
 import { TreeScreen } from '../tree/TreeScreen';
+import { DemoBanner, DemoLink } from '../demo/Demo';
 import { DebugScreen } from './DebugScreen';
 import { ErrorBoundary } from './ErrorBoundary';
 import { Home } from './Home';
@@ -51,10 +52,12 @@ export function App() {
   return (
     <HashRouter>
       <RouteLogger />
+      <DemoBanner />
       <ScreenBoundary>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/f/:fid" element={<OpenFamilyLink />} />
+          <Route path="/demo" element={<DemoLink />} />
           <Route path="/families" element={<FamiliesScreen />} />
           <Route path="/new-family" element={<NewFamilyScreen />} />
           <Route path="/people" element={<PeopleScreen />} />

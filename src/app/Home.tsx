@@ -5,6 +5,28 @@ import { useT } from '../i18n';
 import { Card, TopBar } from '../ui/components';
 import { Onboarding, needsOnboarding } from './Onboarding';
 import { Upcoming } from './Upcoming';
+import { DEMO_ID } from '../demo/sample';
+import {
+  IconBooks,
+  IconCalendar,
+  IconInvite,
+  IconPeople,
+  IconPlus,
+  IconSample,
+  IconTree,
+} from '../ui/icons';
+
+/** The three guides (static pages, also found by search engines). */
+function HomeFooter() {
+  const t = useT();
+  return (
+    <footer className="home-footer" data-testid="home-footer">
+      <a href="/cach-lam-gia-pha-dong-ho.html">{t('guideMakeTree')}</a>
+      <a href="/cach-xung-ho-vai-ve-trong-ho.html">{t('guideKinship')}</a>
+      <a href="/quan-ly-ngay-gio-am-lich.html">{t('guideGio')}</a>
+    </footer>
+  );
+}
 
 export function Home() {
   const t = useT();
@@ -37,16 +59,11 @@ export function Home() {
   if (fam.status !== 'ready' || !fam.family) {
     return (
       <main className="screen">
-        <TopBar
-          noBack
-          left={switchBtn}
-          title={t('appName')}
-          onTitleTap={onTitleTap}
-          right={settings}
-        />
-        <div className="center" style={{ padding: '16px 0' }}>
-          <div style={{ fontSize: '4em' }} aria-hidden>
-            🌳
+        {/* no "Gia phả" button here: the "Gia phả của tôi" card below does the same (QA 3.1) */}
+        <TopBar noBack title={t('appName')} onTitleTap={onTitleTap} right={settings} />
+        <div className="center home-welcome">
+          <div className="home-logo" aria-hidden>
+            <IconTree />
           </div>
           <div className="muted" data-testid="family-status">
             {fam.status === 'loading'
@@ -59,31 +76,39 @@ export function Home() {
           </div>
         </div>
         <Card
-          emoji="📅"
+          emoji={<IconSample />}
+          title={t('demoOpen')}
+          hint={t('demoOpenHint')}
+          onClick={() => navigate('/demo')}
+          testId="home-demo"
+        />
+        <Card
+          emoji={<IconCalendar />}
           title={t('calendar')}
           hint={t('calendarPublicHint')}
           onClick={() => navigate('/calendar')}
           testId="home-calendar"
         />
-        <div className="grow" />
         <Card
-          emoji="➕"
+          emoji={<IconPlus />}
           title={t('newFamily')}
           hint={t('newFamilyHint')}
           onClick={() => navigate('/new-family')}
           testId="home-new-family"
         />
         <Card
-          emoji="📚"
+          emoji={<IconBooks />}
           title={t('myFamilies')}
+          hint={t('myFamiliesHint')}
           onClick={() => navigate('/families')}
           testId="home-families"
         />
+        <HomeFooter />
       </main>
     );
   }
 
-  if (showGuide && fam.id && needsOnboarding(fam.id))
+  if (showGuide && fam.id && fam.id !== DEMO_ID && needsOnboarding(fam.id))
     return <Onboarding fam={fam} onDone={() => setShowGuide(false)} />;
 
   const count = Object.keys(fam.people).length;
@@ -102,7 +127,7 @@ export function Home() {
         <Card
           className="home-card"
           testId="home-tree"
-          emoji="🌳"
+          emoji={<IconTree />}
           title={t('tree')}
           hint={t('treeHint')}
           onClick={() => navigate('/tree')}
@@ -110,27 +135,31 @@ export function Home() {
         <Card
           className="home-card"
           testId="home-calendar"
-          emoji="📅"
+          emoji={<IconCalendar />}
           title={t('calendar')}
           hint={t('calendarHint')}
           onClick={() => navigate('/calendar')}
         />
       </div>
       <Card
-        emoji="📋"
+        emoji={<IconPeople />}
         title={t('people')}
         hint={`${t('peopleCount', { n: count })} · ${t('peopleHint')}`}
         onClick={() => navigate('/people')}
         testId="home-people"
       />
       <div className="grow" />
-      <Card
-        emoji="📨"
-        title={t('invite')}
-        hint={t('inviteHint')}
-        onClick={() => navigate('/invite')}
-        testId="home-invite"
-      />
+      {/* nobody to invite to the sample family */}
+      {fam.id !== DEMO_ID && (
+        <Card
+          emoji={<IconInvite />}
+          title={t('invite')}
+          hint={t('inviteHint')}
+          onClick={() => navigate('/invite')}
+          testId="home-invite"
+        />
+      )}
+      <HomeFooter />
     </main>
   );
 }

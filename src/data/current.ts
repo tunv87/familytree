@@ -12,6 +12,7 @@ import { sanitizeFamily } from './sanitize';
 import { useAuth } from './firebase';
 import type { People } from './people';
 import type { Family } from './types';
+import { DEMO_FAMILY, DEMO_ID } from '../demo/sample';
 
 const log = createLogger('current');
 
@@ -63,6 +64,11 @@ function startWatch() {
     emit({ status: 'none', family: null, people: EMPTY, fromCache: false });
     return;
   }
+  if (id === DEMO_ID) {
+    // the sample family is in the app itself: read-only, never read from or written to Firebase
+    emit({ status: 'ready', family: DEMO_FAMILY, people: DEMO_FAMILY.people!, fromCache: false });
+    return;
+  }
   const cached = sanitizeFamily(load<{ family: unknown }>(cacheKey(id), { family: null }).family);
   emit({
     status: cached ? 'ready' : 'loading',
@@ -97,6 +103,18 @@ export function openFamily(id: string | null) {
   save('family', { id });
   emit({ id });
   if (listeners.size > 0) startWatch();
+}
+
+/** Opens the sample family (#/demo), remembering the family that was open to go back to. */
+export function openDemo() {
+  if (state.id !== DEMO_ID) save('demoReturn', { id: state.id });
+  openFamily(DEMO_ID);
+}
+
+/** Leaves the sample family: back to the family that was open before, if any. */
+export function exitDemo() {
+  const { id } = load<{ id: string | null }>('demoReturn', { id: null });
+  openFamily(id && id !== DEMO_ID ? id : null);
 }
 
 export function getCurrentId() {

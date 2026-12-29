@@ -68,7 +68,8 @@ export function Card({
   className = '',
   testId,
 }: {
-  emoji: string;
+  /** an emoji or an icon (ui/icons.tsx) */
+  emoji: ReactNode;
   title: string;
   hint?: string;
   onClick: () => void;

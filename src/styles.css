@@ -167,6 +167,11 @@ input {
   flex: none;
 }
 
+.card .emoji .icon {
+  display: block;
+  color: var(--primary);
+}
+
 .card .title {
   font-weight: 800;
   font-size: 1.15em;
@@ -1743,4 +1748,53 @@ select.text-input {
 .tree-toggle:focus-visible circle:not(.hit) {
   stroke: var(--accent);
   stroke-width: 3px;
+}
+
+/* home without a family (QA 3.1) */
+.home-welcome {
+  padding: 8px 0;
+}
+.home-logo {
+  font-size: 3.4em;
+  color: var(--primary);
+  line-height: 1;
+}
+.home-logo .icon {
+  display: block;
+  margin: 0 auto;
+}
+.home-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 18px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-size: 0.8em;
+}
+.home-footer a {
+  color: var(--muted);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* the sample family: a thin strip on every screen */
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 12px;
+  padding: calc(env(safe-area-inset-top) + 6px) 12px 6px;
+  background: #fdf1d6;
+  border-bottom: 2px solid var(--accent);
+  font-size: 0.8em;
+  font-weight: 700;
+}
+.demo-banner .link-btn {
+  min-height: 44px;
+}
+.demo-banner .demo-exit {
+  min-width: 44px;
 }
