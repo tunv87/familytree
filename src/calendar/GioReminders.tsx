@@ -87,17 +87,27 @@ export function AddToCalendarCard({
             <span>{t('icsBirthdays')}</span>
           </label>
         )}
-        {customHolidays.length > 0 && (
-          <label className="check-row">
-            <input
-              type="checkbox"
-              data-testid="ics-own"
-              checked={own}
-              onChange={(e) => setOwn(e.target.checked)}
-            />
-            <span>{t('icsOwn')}</span>
-          </label>
-        )}
+        {/* always offered (Phase 6); greyed out until the user has a holiday of their own */}
+        <label className={customHolidays.length ? 'check-row' : 'check-row disabled'}>
+          <input
+            type="checkbox"
+            data-testid="ics-own"
+            disabled={!customHolidays.length}
+            checked={own && customHolidays.length > 0}
+            onChange={(e) => setOwn(e.target.checked)}
+          />
+          <span>
+            {t('icsOwn')}
+            {!customHolidays.length && (
+              <>
+                <br />
+                <span className="muted small" data-testid="ics-own-hint">
+                  {t('icsOwnNone')}
+                </span>
+              </>
+            )}
+          </span>
+        </label>
       </div>
       <button className="btn" data-testid="add-to-calendar" disabled={nothing} onClick={add}>
         📅 {onlyGio ? t('remindButton', { n: count }) : t('remindButtonAll')}

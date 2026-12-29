@@ -48,16 +48,12 @@ function toneColour(i: number | undefined): string | undefined {
 export const GEN_GUTTER = 72;
 
 /**
- * "Đời N" at the left of the tree, starting at `x` (tree px). A PDF sheet that starts to the
- * right of the tree's left edge draws them again at its own left edge, on a light band, so no
- * sheet loses them (Phase 5, 7e).
+ * "Đời N" in the tree's left margin. A PDF sheet right of the first column draws them again
+ * in a blank band of its own, outside its part of the tree, so no sheet loses them and none
+ * covers a card (Phase 5 / 6).
  */
-export function drawGenLabels(ctx: CanvasRenderingContext2D, layout: TreeLayout, x: number) {
+export function drawGenLabels(ctx: CanvasRenderingContext2D, layout: TreeLayout, x = 0) {
   ctx.save();
-  if (x > 0) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.fillRect(x, 0, GEN_GUTTER - 8, layout.height);
-  }
   ctx.fillStyle = '#a8322d';
   ctx.font = `800 15px ${FONT}`;
   ctx.textAlign = 'left';
@@ -90,7 +86,7 @@ export function drawTree(
     });
     ctx.setLineDash([]);
     ctx.restore();
-    drawGenLabels(ctx, layout, 0);
+    drawGenLabels(ctx, layout);
   }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';

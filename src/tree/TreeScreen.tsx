@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { searchPeople, spousesOf } from '../data/people';
 import { withSiblingLinks } from '../data/siblings';
@@ -113,6 +113,8 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
   // on a phone, once the viewer has said who they are, open on their own card, close enough
   // to read (0.9); "Toàn cây" still shows everything (QA 3.2)
   const onPhone = typeof window !== 'undefined' && window.innerWidth < 640;
+  // "Xoay ngang điện thoại": only while the screen is upright; hides again on rotate/resize
+  const portrait = usePortrait();
   const meNode = !focusParam && onPhone ? nodeOf(meId) : undefined;
   const initialNode = nodeOf(focusParam) ?? meNode;
 
@@ -296,7 +298,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
           )}
         </div>
       )}
-      {count > 0 && layout.width > layout.height * 2 && window.innerHeight > window.innerWidth && (
+      {count > 0 && layout.width > layout.height * 2 && portrait && (
         <div className="muted small center" data-testid="rotate-hint">
           📱↻ {t('rotateHint')}
         </div>
@@ -415,4 +417,20 @@ function GenRail({ rows, view }: { rows: GenerationRow[]; view: View }) {
       ))}
     </>
   );
+}
+
+function usePortrait() {
+  const query = '(orientation: portrait)';
+  const [portrait, setPortrait] = useState(() => window.matchMedia(query).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(query);
+    const on = () => setPortrait(mq.matches);
+    mq.addEventListener('change', on);
+    window.addEventListener('resize', on);
+    return () => {
+      mq.removeEventListener('change', on);
+      window.removeEventListener('resize', on);
+    };
+  }, []);
+  return portrait;
 }

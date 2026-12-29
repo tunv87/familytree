@@ -43,7 +43,7 @@ export function PdfDialog({
     generations,
     gutter: GEN_GUTTER,
   });
-  const plan = planPdf(layout.width, layout.height, paper, mode);
+  const plan = planPdf(layout.width, layout.height, paper, mode, layout.gutter);
 
   const make = async () => {
     setError(false);
@@ -153,14 +153,17 @@ export function PdfDialog({
             })}
       </div>
       {error && <div className="error">{t('pdfError')}</div>}
-      <button className="btn" disabled={Boolean(progress)} data-testid="make-pdf" onClick={make}>
-        {progress ?? `📄 ${t('makePdf')}`}
-      </button>
-      {!progress && (
-        <button className="btn secondary" data-testid="pdf-cancel" onClick={onClose}>
-          {t('cancel')}
+      {/* side by side at the foot, so neither can cover the other (Phase 6) */}
+      <div className="row-btns modal-foot">
+        {!progress && (
+          <button className="btn secondary" data-testid="pdf-cancel" onClick={onClose}>
+            {t('cancel')}
+          </button>
+        )}
+        <button className="btn" disabled={Boolean(progress)} data-testid="make-pdf" onClick={make}>
+          {progress ?? `📄 ${t('makePdf')}`}
         </button>
-      )}
+      </div>
     </Modal>
   );
 }

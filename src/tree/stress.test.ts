@@ -192,27 +192,39 @@ describe('Phase 5 — 7e. a deep and wide tree', () => {
     }
     expect(kinship(deep, 's0', 'g7')).not.toBeNull();
   });
-  it('every PDF sheet, the right-hand ones too, has the Đời labels', () => {
+  it('every PDF sheet has the Đời labels, in a band of its own that covers no card', () => {
     const wide: People = { ...deep };
     for (let i = 10; i < 40; i++) wide[`s${i}`] = P(`Nguyễn Văn Con ${i}`, 'm', 1945 + i, of('g3'));
     const l = layoutTree(wide, { cardW: CARD_W, gutter: 72 });
-    const plan = planPdf(l.width, l.height, 'a4', 'tiles');
-    const right = plan.pages.filter((p) => p.x > 0);
-    expect(right.length).toBeGreaterThan(0);
-    for (const pg of right) {
-      const texts: [string, number][] = [];
-      const ctx = new Proxy(
-        {},
-        {
-          get: (_, k) =>
-            k === 'fillText' ? (s: string, x: number) => texts.push([s, x]) : () => undefined,
-          set: () => true,
-        },
-      ) as CanvasRenderingContext2D;
-      drawGenLabels(ctx, l, pg.x);
-      expect(texts.map(([s]) => s)).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `Đời ${n}`));
-      expect(texts.every(([, x]) => x >= pg.x)).toBe(true);
+    const plan = planPdf(l.width, l.height, 'a4', 'tiles', l.gutter);
+    expect(plan.cols).toBeGreaterThan(1);
+    const row1 = plan.pages.filter((p) => p.row === 1);
+    // the first sheet shows the tree's own label column; every later one keeps a blank band
+    expect(row1[0]).toMatchObject({ x: 0, band: 0 });
+    for (const pg of row1.slice(1)) {
+      expect(pg.band).toBe(72);
+      // its slice of the tree plus the band fill the sheet exactly
+      expect((pg.w + pg.band) * plan.scale).toBeCloseTo(plan.areaW, 6);
     }
+    // the slices join up (overlapping a little) and reach the right edge of the tree
+    for (let i = 1; i < row1.length; i++)
+      expect(row1[i].x).toBeLessThanOrEqual(row1[i - 1].x + row1[i - 1].w);
+    expect(row1[row1.length - 1].x + row1[row1.length - 1].w).toBeGreaterThanOrEqual(l.width);
+    // the labels are drawn inside the band: 6 px in, and "Đời 7" is ~50 px wide at 15 px
+    const texts: [string, number][] = [];
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_, k) =>
+          k === 'fillText' ? (s: string, x: number) => texts.push([s, x]) : () => undefined,
+        set: () => true,
+      },
+    ) as CanvasRenderingContext2D;
+    drawGenLabels(ctx, l);
+    expect(texts.map(([s]) => s)).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `Đời ${n}`));
+    expect(texts.every(([, x]) => x === 6)).toBe(true);
+    // and no card starts inside the tree's own label column
+    expect(Math.min(...l.nodes.map((n) => n.x))).toBeGreaterThanOrEqual(72);
   });
 });
 
