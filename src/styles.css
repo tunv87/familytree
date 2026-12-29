@@ -1180,14 +1180,114 @@ select.text-input {
 .cal-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 14px;
+  gap: 4px 3px;
   justify-content: center;
 }
 
-.cal-legend span {
+/* legend chips are filters (QA 3.3); four fit on one line at 390px */
+.leg-chip {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 44px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.leg-chip[aria-pressed='false'] {
+  opacity: 0.55;
+  text-decoration: line-through;
+  background: transparent;
+}
+
+.cal-title-btn {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: 10px;
+}
+
+.cal-title-btn:hover {
+  background: var(--border);
+}
+
+.cal-tools {
+  display: flex;
+  justify-content: center;
+}
+
+.cal-pill {
+  font-weight: 700;
+}
+
+.month-picker {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 2px solid var(--border);
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 6px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.ics-options {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.check-row input {
+  width: 22px;
+  height: 22px;
+  flex: none;
 }
 
 .leg-ram,
@@ -1217,6 +1317,12 @@ select.text-input {
   border-left: 6px solid var(--hol-pub);
   background: #fefce8;
   font-weight: 700;
+}
+
+.hol-row.obs {
+  border-left-color: var(--border);
+  background: var(--surface);
+  font-weight: 600;
 }
 
 .hol-row.tet {
@@ -1866,4 +1972,13 @@ select.text-input {
 }
 .people-how-to-call {
   align-self: flex-start;
+}
+
+.row-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.row-btns .btn {
+  flex: 1;
 }

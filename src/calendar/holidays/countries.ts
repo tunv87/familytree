@@ -76,13 +76,21 @@ function vietnam(year: number): Rule[] {
     list.push(h(d, n('Giỗ Tổ Hùng Vương', 'Hung Kings’ Commemoration Day')));
   list.push(h(sd(30, 4, year), n('Giải phóng miền Nam, thống nhất đất nước', 'Reunification Day')));
   list.push(h(sd(1, 5, year), LABOUR));
-  if (year >= 2027)
-    list.push(h(sd(27, 7, year), n('Ngày Thương binh – Liệt sĩ', 'War Invalids and Martyrs’ Day')));
   list.push(h(sd(2, 9, year), n('Quốc khánh', 'National Day')));
   if (!official?.nationalDay)
     list.push(h(vnNationalDayPair(year), n('Nghỉ lễ Quốc khánh', 'National Day holiday')));
+  // days marked but worked as usual: named on the calendar, not painted as days off (QA 3.3)
+  const obs = (d: SolarDate, vi: string, en: string) => h(d, n(vi, en), { kind: 'observance' });
+  const observances: Rule[] = [
+    obs(sd(20, 10, year), 'Ngày Phụ nữ Việt Nam', 'Vietnamese Women’s Day'),
+    obs(sd(20, 11, year), 'Ngày Nhà giáo Việt Nam', 'Vietnamese Teachers’ Day'),
+  ];
+  if (year >= 2027)
+    observances.push(
+      obs(sd(27, 7, year), 'Ngày Thương binh – Liệt sĩ', 'War Invalids and Martyrs’ Day'),
+    );
   if (year >= 2026)
-    list.push(h(sd(24, 11, year), n('Ngày Văn hóa Việt Nam', 'Vietnamese Culture Day')));
+    observances.push(obs(sd(24, 11, year), 'Ngày Văn hóa Việt Nam', 'Vietnamese Culture Day'));
 
   // Tết: the government's announced break, else the 5 days the law gives (eve + mùng 1–4)
   const tet: SolarDate[] = [];
@@ -119,7 +127,7 @@ function vietnam(year: number): Rule[] {
   const last = tet.reduce((a, b) => (jd(b) > jd(a) ? b : a));
   for (let d = first; jd(d) <= jd(last); d = addDays(d, 1))
     all.push(h(d, tetName(d), { kind: 'tet' }));
-  return all;
+  return [...all, ...observances];
 }
 
 // ---------------------------------------------------------------- United States (federal)

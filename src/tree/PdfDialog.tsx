@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { People } from '../data/people';
 import { useT } from '../i18n';
+import { slug } from '../family/familySummary';
 import { createLogger } from '../lib/logger';
 import { Modal } from '../ui/components';
 import { useThumbs } from '../data/photos';
@@ -64,7 +65,7 @@ export function PdfDialog({
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `gia-pha-${slug(title)}.pdf`;
+      a.download = `gia-pha-${slug(title, 'cay')}.pdf`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -156,18 +157,5 @@ export function PdfDialog({
         {progress ?? `📄 ${t('makePdf')}`}
       </button>
     </Modal>
-  );
-}
-
-function slug(s: string): string {
-  return (
-    s
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/đ/gi, 'd')
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '')
-      .slice(0, 40) || 'cay'
   );
 }

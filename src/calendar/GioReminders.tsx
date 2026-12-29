@@ -7,7 +7,14 @@ import { createLogger } from '../lib/logger';
 import { Modal } from '../ui/components';
 import { showToast } from '../ui/toast';
 import type { FamilyEvent } from './events';
-import { buildGioCalendar, gioMessage, gioPeopleCount, icsFileName } from './reminders';
+import { useSettings } from '../app/settings';
+import {
+  buildGioCalendar,
+  gioMessage,
+  gioPeopleCount,
+  icsFileName,
+  REMINDER_YEARS,
+} from './reminders';
 
 const log = createLogger('reminders');
 
@@ -22,12 +29,23 @@ export function AddToCalendarCard({
   familyId: string;
 }) {
   const t = useT();
+  const { customHolidays } = useSettings();
   const today = todaySolar();
   const count = gioPeopleCount(people, today);
-  if (count === 0) return null;
+  const [gio, setGio] = useState(true);
+  const [birthdays, setBirthdays] = useState(false);
+  const [own, setOwn] = useState(false);
+  const hasBirthdays = Object.values(people).some((p) => !p.deceased && p.birth?.d && p.birth.m);
+  if (count === 0 && !hasBirthdays) return null;
+  const nothing = !(gio && count) && !birthdays && !(own && customHolidays.length);
+  const onlyGio = gio && count > 0 && !birthdays && !(own && customHolidays.length);
   const add = () => {
     try {
-      const ics = buildGioCalendar(people, familyName, today, familyId);
+      const ics = buildGioCalendar(people, familyName, today, familyId, REMINDER_YEARS, {
+        gio,
+        birthdays,
+        custom: own ? customHolidays : [],
+      });
       const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
       const a = document.createElement('a');
       a.href = url;
@@ -46,8 +64,43 @@ export function AddToCalendarCard({
     <section className="remind-card" data-testid="remind-card">
       <h2>{t('remindTitle')}</h2>
       <p>{t('remindHint')}</p>
-      <button className="btn" data-testid="add-to-calendar" onClick={add}>
-        📅 {t('remindButton', { n: count })}
+      <div className="ics-options">
+        {count > 0 && (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              data-testid="ics-gio"
+              checked={gio}
+              onChange={(e) => setGio(e.target.checked)}
+            />
+            <span>{t('icsGio', { n: REMINDER_YEARS })}</span>
+          </label>
+        )}
+        {hasBirthdays && (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              data-testid="ics-birthdays"
+              checked={birthdays}
+              onChange={(e) => setBirthdays(e.target.checked)}
+            />
+            <span>{t('icsBirthdays')}</span>
+          </label>
+        )}
+        {customHolidays.length > 0 && (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              data-testid="ics-own"
+              checked={own}
+              onChange={(e) => setOwn(e.target.checked)}
+            />
+            <span>{t('icsOwn')}</span>
+          </label>
+        )}
+      </div>
+      <button className="btn" data-testid="add-to-calendar" disabled={nothing} onClick={add}>
+        📅 {onlyGio ? t('remindButton', { n: count }) : t('remindButtonAll')}
       </button>
     </section>
   );
