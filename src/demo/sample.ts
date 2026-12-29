@@ -5,7 +5,7 @@
  * the family of Hoàng Thị Thu (p19), wife of Trần Quốc Bảo (p09).
  */
 import type { People } from '../data/people';
-import type { FamilyDate, Gender, Person } from '../data/types';
+import type { Family, FamilyDate, Gender, Person } from '../data/types';
 
 export const DEMO_ID = 'demo';
 export const DEMO_ME = 'p15';
@@ -75,4 +75,10 @@ export const DEMO_PEOPLE: People = {
     spouse: 'p25',
   }),
   p25: P('Phan Văn Khoa', 'm', 1987, { spouse: 'p24' }),
+};
+
+export const DEMO_FAMILY: Family = {
+  meta: { name: 'Gia phả mẫu · Họ Trần', owner: '', createdAt: 0 },
+  admins: {},
+  people: DEMO_PEOPLE,
 };
