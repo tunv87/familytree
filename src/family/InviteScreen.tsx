@@ -7,6 +7,15 @@ import { useT } from '../i18n';
 import { createLogger } from '../lib/logger';
 import { TopBar } from '../ui/components';
 import { showToast } from '../ui/toast';
+import {
+  backupFileName,
+  downloadBlob,
+  drawSummaryCard,
+  familyBackup,
+  familySummary,
+  slug,
+  type CardShape,
+} from './familySummary';
 import { FamilyGate } from './useFamilyGate';
 
 const log = createLogger('invite');
@@ -90,11 +99,113 @@ function Invite({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
           <li>{t('howTo3')}</li>
         </ol>
       </div>
+      <SummaryCard fam={fam} url={url} />
+      {fam.isAdmin && <Backup fam={fam} />}
       {fam.isAdmin && <RenameFamily familyId={fam.id!} name={name} />}
       {fam.isAdmin && fam.family && (
         <TopGeneration familyId={fam.id!} current={topGenerationOf(fam.family)} />
       )}
     </main>
+  );
+}
+
+/** "Tóm tắt dòng họ": a PNG to post in the family's Zalo group or print (Phase 4). */
+function SummaryCard({ fam, url }: { fam: CurrentFamily; url: string }) {
+  const t = useT();
+  const [busy, setBusy] = useState<CardShape | null>(null);
+  const s = familySummary(fam.family!);
+  const make = async (shape: CardShape) => {
+    setBusy(shape);
+    try {
+      const canvas = await drawSummaryCard(s, url, shape, {
+        eyebrow: t('summaryEyebrow'),
+        place: (p) => t('summaryPlace', { p }),
+        generations: t('summaryGenerations'),
+        members: t('summaryMembers'),
+        scan: t('summaryScan'),
+      });
+      const blob = await new Promise<Blob>((ok, bad) =>
+        canvas.toBlob((b) => (b ? ok(b) : bad(new Error('no blob'))), 'image/png'),
+      );
+      const name = `tom-tat-${slug(s.name)}-${shape === 'square' ? 'vuong' : 'doc'}.png`;
+      const file = new File([blob], name, { type: 'image/png' });
+      // on a phone: straight into Zalo / Messenger; elsewhere: a download
+      if (navigator.canShare?.({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], title: s.name });
+          return;
+        } catch (e) {
+          if ((e as Error).name === 'AbortError') return;
+          log.warn('share image failed', String(e));
+        }
+      }
+      downloadBlob(blob, name);
+      showToast(t('summaryReady'));
+    } catch (e) {
+      log.error('summary image failed', e);
+      showToast(t('saveError'));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <section className="help-card" data-testid="summary-card">
+      <b>🖼️ {t('summaryTitle')}</b>
+      <p className="muted small" data-testid="summary-facts">
+        {[
+          s.place && t('summaryPlace', { p: s.place }),
+          `${s.generations} ${t('summaryGenerations')}`,
+          `${s.members} ${t('summaryMembers')}`,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </p>
+      <div className="row-btns">
+        <button
+          className="btn secondary"
+          data-testid="summary-portrait"
+          disabled={busy !== null}
+          onClick={() => make('portrait')}
+        >
+          {busy === 'portrait' ? '…' : t('summaryPortrait')}
+        </button>
+        <button
+          className="btn secondary"
+          data-testid="summary-square"
+          disabled={busy !== null}
+          onClick={() => make('square')}
+        >
+          {busy === 'square' ? '…' : t('summarySquare')}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+/** For the people who look after the family: everything in one JSON file (Phase 4). */
+function Backup({ fam }: { fam: CurrentFamily }) {
+  const t = useT();
+  const save = () => {
+    try {
+      const data = familyBackup(fam.id!, fam.family!);
+      downloadBlob(
+        new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
+        backupFileName(fam.family!.meta.name),
+      );
+      showToast(t('backupReady'));
+    } catch (e) {
+      log.error('backup failed', e);
+      showToast(t('saveError'));
+    }
+  };
+  return (
+    <section className="field">
+      <span>💾 {t('backupTitle')}</span>
+      <button className="btn secondary" data-testid="backup-json" onClick={save}>
+        {t('backupButton', { n: Object.keys(fam.family!.people ?? {}).length })}
+      </button>
+      <span className="muted small">{t('backupHint')}</span>
+    </section>
   );
 }
 

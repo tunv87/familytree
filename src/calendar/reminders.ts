@@ -10,6 +10,7 @@ import type { People } from '../data/people';
 import type { Person } from '../data/types';
 import { solarToLunar, type SolarDate } from '../lib/lunar';
 import { eventsInYear, type FamilyEvent } from './events';
+import { customHolidays, type CustomHoliday } from './holidays';
 
 export const REMINDER_YEARS = 10;
 const WEEKDAY = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -85,12 +86,22 @@ export function foldLine(line: string): string {
  * The calendar file. All-day events; alarms at 8 am three days before and the day before
  * (relative to the start of the all-day event, which is midnight).
  */
+export interface CalendarFileOptions {
+  /** the giỗ (default on) */
+  gio?: boolean;
+  /** birthdays of the living (QA 3.3, off by default) */
+  birthdays?: boolean;
+  /** the user's own holidays from Settings (QA 3.3, off by default) */
+  custom?: CustomHoliday[];
+}
+
 export function buildGioCalendar(
   people: People,
   familyName: string,
   from: SolarDate,
   familyId = 'gia-pha',
   years = REMINDER_YEARS,
+  opts: CalendarFileOptions = {},
 ): string {
   const stamp = `${icsDate(from)}T000000Z`;
   const lines = [
@@ -101,7 +112,7 @@ export function buildGioCalendar(
     'METHOD:PUBLISH',
     `X-WR-CALNAME:${icsText(`Ngày giỗ – ${familyName}`)}`,
   ];
-  for (const e of upcomingGio(people, from, years)) {
+  for (const e of opts.gio === false ? [] : upcomingGio(people, from, years)) {
     const p = people[e.personId];
     const l = solarToLunar(e.date.day, e.date.month, e.date.year);
     const title = `Giỗ ${honorific(p)} (${l.day}/${l.month}${l.leap ? ' nhuận' : ''} ÂL)`;
@@ -133,6 +144,39 @@ export function buildGioCalendar(
       'END:VALARM',
       'END:VEVENT',
     );
+  }
+  // birthdays and the user's own days: one reminder the day before
+  const end = { day: from.day, month: from.month, year: from.year + years };
+  const inRange = (d: SolarDate) => daysBetween(from, d) >= 0 && daysBetween(d, end) > 0;
+  const allDay = (uid: string, d: SolarDate, title: string) =>
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${uid}-${icsDate(d)}@gia-pha`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${icsDate(d)}`,
+      `DTEND;VALUE=DATE:${icsDate(nextDay(d))}`,
+      `SUMMARY:${icsText(title)}`,
+      'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${icsText(`Ngày mai: ${title}`)}`,
+      'TRIGGER:-PT16H',
+      'END:VALARM',
+      'END:VEVENT',
+    );
+  for (let y = from.year; y <= end.year; y++) {
+    if (opts.birthdays)
+      for (const e of eventsInYear(people, y))
+        if (e.type === 'birthday' && inRange(e.date))
+          allDay(
+            `${familyId}-bd-${e.personId}`,
+            e.date,
+            `🎂 Sinh nhật ${people[e.personId].name}${e.count ? ` (${e.count} tuổi)` : ''}`,
+          );
+    if (opts.custom?.length)
+      for (const h of customHolidays(opts.custom, y))
+        if (inRange(h.date))
+          allDay(`${familyId}-own-${icsText(h.name.vi)}`, h.date, `⭐ ${h.name.vi}`);
   }
   lines.push('END:VCALENDAR');
   return lines.map(foldLine).join('\r\n') + '\r\n';

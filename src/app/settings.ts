@@ -41,6 +41,10 @@ export interface Settings {
   extraCountries: CountryCode[];
   /** holidays the user added by hand, on this device only */
   customHolidays: CustomHoliday[];
+  /** "Ngày lễ cổ truyền Việt Nam": Tết, Rằm tháng Giêng, Trung Thu… whatever the country */
+  tradHolidays: boolean;
+  /** false: no country's holidays at all (only the lunar calendar and the family's giỗ) */
+  nationalHolidays: boolean;
 }
 
 function createStore<T>(key: string, fallback: T, clean: (v: T) => T = (v) => v) {
@@ -84,6 +88,19 @@ export function cleanSettings(s: Settings): Settings {
             Number.isInteger(h.m),
         )
       : [],
+    tradHolidays: s.tradHolidays !== false,
+    nationalHolidays: s.nationalHolidays !== false,
+  };
+}
+
+/** What the calendar shows, from the settings (one place, for the calendar and Settings). */
+export function holidayPrefs(s: Settings) {
+  return {
+    country: s.country,
+    extraCountries: s.extraCountries,
+    customHolidays: s.customHolidays,
+    traditional: s.tradHolidays,
+    national: s.nationalHolidays,
   };
 }
 
@@ -97,6 +114,8 @@ const settingsStore = createStore<Settings>(
     country: detectCountry(),
     extraCountries: [],
     customHolidays: [],
+    tradHolidays: true,
+    nationalHolidays: true,
   },
   cleanSettings,
 );

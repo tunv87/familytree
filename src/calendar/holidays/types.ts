@@ -33,6 +33,11 @@ export const COUNTRY_INFO: Record<CountryCode, { flag: string; vi: string; en: s
   RU: { flag: '🇷🇺', vi: 'Nga', en: 'Russia' },
 };
 
+export type HolidaySource = CountryCode | 'custom' | 'trad';
+
+/** Federal countries: only nationwide holidays are shown (QA 3.3). */
+export const FEDERAL: readonly CountryCode[] = ['US', 'AU', 'CA', 'DE'];
+
 export interface Name {
   vi: string;
   en: string;
@@ -40,11 +45,13 @@ export interface Name {
 
 export interface Holiday {
   date: SolarDate;
-  /** whose holiday; 'custom' = added by the user on this device */
-  country: CountryCode | 'custom';
+  /** whose holiday; 'custom' = added by the user on this device; 'trad' = ngày lễ cổ truyền
+   *  Việt Nam (lunar feasts, shown whatever the country, for Vietnamese living abroad) */
+  country: HolidaySource;
   name: Name;
-  /** 'tet' = Vietnamese Tết days off (painted red); everything else is 'public' */
-  kind: 'tet' | 'public';
+  /** 'tet' = Tết (painted red); 'public' = a day off (yellow); 'observance' = a day marked by
+   *  custom or law but worked as usual (20/10, 20/11, Trung Thu…): named, not painted */
+  kind: 'tet' | 'public' | 'observance';
   /** an extra day off given in place of a holiday on a weekend ("nghỉ bù", "observed") */
   substitute?: boolean;
 }
@@ -58,4 +65,9 @@ export interface CustomHoliday {
   m: number;
   y?: number;
   leap?: boolean;
+}
+
+/** 🇻🇳 for a country, 🏮 for the lunar feasts, ⭐ for the user's own. */
+export function sourceFlag(src: HolidaySource): string {
+  return src === 'custom' ? '⭐' : src === 'trad' ? '🏮' : COUNTRY_INFO[src].flag;
 }

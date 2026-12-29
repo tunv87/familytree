@@ -46,6 +46,7 @@ test('LG-23 public holidays follow the country; Tết red, others yellow; extra 
   await expect(page.getByTestId('day-11')).not.toHaveAttribute('data-holiday', /.*/);
   await expect(page.getByTestId('day-15')).not.toHaveAttribute('data-holiday', /.*/);
   // the next 30 days show the whole break as one row
+  await page.getByTestId('tab-upcoming').click();
   await expect(page.getByTestId('upcoming-list')).toContainText('Nghỉ Tết Nguyên Đán');
   await expect(page.getByTestId('upcoming-list')).toContainText('4/2 – 10/2');
 
@@ -71,6 +72,10 @@ test('LG-23 public holidays follow the country; Tết red, others yellow; extra 
   await page.getByTestId('next-month').click();
   await expect(page.getByTestId('day-4')).not.toHaveAttribute('data-holiday', /.*/);
   await expect(page.getByTestId('day-15')).toHaveAttribute('data-holiday', 'pub');
+  // …but mùng 1–3 stay red and named: "Ngày lễ cổ truyền Việt Nam" (QA 3.3)
+  await expect(page.getByTestId('day-6')).toHaveAttribute('data-holiday', 'tet');
+  await page.getByTestId('day-6').click();
+  await expect(page.getByTestId('day-detail')).toContainText('Tết Nguyên Đán (mùng 1)');
 
   // own holiday: 15/7 lunar every year → 16/8/2027
   await page.goto('/#/settings');
