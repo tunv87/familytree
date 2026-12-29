@@ -19,10 +19,13 @@ import {
   spousesOf,
   type People,
 } from '../data/people';
+import { withInferredParents } from '../data/inferParents';
 import type { FamilyDate } from '../data/types';
 import { useT } from '../i18n';
 import { createLogger } from '../lib/logger';
 import { Modal, TopBar } from '../ui/components';
+import { MessageButton } from '../calendar/GioReminders';
+import { nextGio } from '../calendar/events';
 import { makeAvatar, savePhoto } from '../data/photos';
 import { BigAvatar } from '../ui/Avatar';
 import { PersonRow } from '../ui/PersonRow';
@@ -97,11 +100,15 @@ function PersonView({
     return t(n === 0 ? 'today' : 'inDays', { n });
   };
   const gio = p.deceased ? nextDeathAnniversary(p.death, today) : null;
+  // "Chép tin nhắn báo giỗ" for everyone, viewers too, whenever the giỗ is (QA 1.7)
+  const gioEvent = p.deceased ? nextGio(people, pid, today) : null;
   const bday = !p.deceased ? nextBirthday(p.birth, today) : null;
-  const parents = parentsOf(people, pid);
+  // a child linked to only one of a couple shows under both (display only, nothing is saved)
+  const linked = withInferredParents(people);
+  const parents = parentsOf(linked, pid);
   const spouses = spousesOf(people, pid);
-  const children = childrenOf(people, pid);
-  const siblings = siblingsOf(people, pid);
+  const children = childrenOf(linked, pid);
+  const siblings = siblingsOf(linked, pid);
   const childGenderLabel = (id: string) =>
     people[id].order ? t('birthOrderN', { n: people[id].order! }) : undefined;
   return (
@@ -126,7 +133,9 @@ function PersonView({
           <BigAvatar id={pid} person={p} />
           {isAdmin && <ChangePhoto familyId={familyId} pid={pid} t={t} />}
         </div>
-        <h2 data-testid="person-name">{p.name}</h2>
+        <h1 className="person-title" data-testid="person-name">
+          {p.name}
+        </h1>
         <div className="muted">
           {[
             generations[pid] ? t('generation', { n: generations[pid] }) : t('notLinked'),
@@ -168,6 +177,7 @@ function PersonView({
             <span className="pre">{p.note}</span>
           </div>
         )}
+        {gioEvent && <MessageButton e={gioEvent} people={people} />}
       </div>
 
       <div className="row2">

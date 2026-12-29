@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { setMe, useSettings } from '../app/settings';
+import { relationEn } from '../data/relationEn';
 import { kinship } from '../data/kinship';
 import type { People } from '../data/people';
 import { useT } from '../i18n';
@@ -16,7 +17,7 @@ export function KinshipCard({
 }) {
   const t = useT();
   const navigate = useNavigate();
-  const { me: meMap, region } = useSettings();
+  const { me: meMap, region, lang } = useSettings();
   const me = meMap?.[familyId];
   const known = Boolean(me && people[me]);
 
@@ -54,7 +55,7 @@ export function KinshipCard({
             <strong className="kin-word">{k.self}</strong>
           </div>
           <div className="muted small" data-testid="kinship-relation">
-            {k.relation}
+            {lang === 'en' ? relationEn(k.relation) : k.relation}
           </div>
           {k.childCall && (
             <div className="muted small" data-testid="kinship-child-call">

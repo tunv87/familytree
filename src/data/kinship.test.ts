@@ -303,3 +303,90 @@ describe('LG-13 gọi thay con chỉ là ghi chú (gia đình sửa 27/11)', () 
     expect(kinship(G, 'toi', 'boVo', 'bac')!.relation).toBe('bố (bên vợ)');
   });
 });
+
+/**
+ * Older data: the children of cụ ông were added from cụ bà and got only `motherId` (QA 1.3).
+ * Xưng hô must not go round through the wife ("cháu nội (bên vợ)").
+ */
+describe('a child linked to only one parent of a couple', () => {
+  const base = (sonParents: Partial<Person>): People => ({
+    cuOng: P('Cụ Ông', 'm', wed('cuBa')),
+    cuBa: P('Cụ Bà', 'f', wed('cuOng')),
+    conTruong: P('Con Trưởng', 'm', { ...sonParents, order: 1, ...wed('dau') }),
+    conThu: P('Con Thứ', 'm', { ...sonParents, order: 2 }),
+    dau: P('Dâu', 'f', wed('conTruong')),
+    // the senior branch's child is the YOUNGER one, and still the elder by vai
+    chauTruong: P('Cháu Nhánh Trưởng', 'm', { ...kids('conTruong', 'dau'), ...y(2005) }),
+    chauThu: P('Cháu Nhánh Thứ', 'f', { fatherId: 'conThu', ...y(1998) }),
+  });
+  const full = base(kids('cuOng', 'cuBa'));
+  const motherOnly = base({ motherId: 'cuBa' });
+  const fatherOnly = base({ fatherId: 'cuOng' });
+
+  for (const [name, fam] of [
+    ['both parents', full],
+    ['mother only', motherOnly],
+    ['father only', fatherOnly],
+  ] as const) {
+    it(`ông nội ↔ cháu nội (${name})`, () => {
+      const k = kinship(fam, 'cuOng', 'chauTruong')!;
+      expect(k.relation).toBe('cháu nội');
+      expect(k.call).toBe('cháu');
+      expect(k.self).toBe('ông');
+      expect(kinship(fam, 'chauTruong', 'cuOng')!.call).toBe('ông nội');
+      expect(kinship(fam, 'cuBa', 'chauTruong')!.relation).toBe('cháu nội');
+    });
+    it(`nhánh trưởng is the elder by vai, not by age (${name})`, () => {
+      expect(kinship(fam, 'chauThu', 'chauTruong')!.call).toBe('anh');
+      expect(kinship(fam, 'chauTruong', 'chauThu')!.call).toBe('em');
+    });
+  }
+
+  it('nothing is written: the family object is left as it was', () => {
+    const before = JSON.stringify(motherOnly);
+    kinship(motherOnly, 'cuOng', 'chauTruong');
+    expect(JSON.stringify(motherOnly)).toBe(before);
+    expect(motherOnly.conTruong.fatherId).toBeUndefined();
+  });
+
+  it('no guess when the known parent had more than one spouse', () => {
+    const fam: People = {
+      ...motherOnly,
+      cuBa: P('Cụ Bà', 'f', { spouses: { cuOng: true, chongSau: true } }),
+      chongSau: P('Chồng Sau', 'm', wed('cuBa')),
+    };
+    // through the wife it is: the guess would be a coin toss between two husbands
+    expect(kinship(fam, 'cuOng', 'chauTruong')!.relation).toBe('cháu nội (bên vợ)');
+  });
+
+  it('a wife is never made a father', () => {
+    const fam: People = {
+      a: P('A', 'm', wed('b')),
+      b: P('B', 'm', wed('a')),
+      c: P('C', 'f', { fatherId: 'a' }),
+    };
+    expect(kinship(fam, 'b', 'c')!.relation).not.toBe('con gái');
+  });
+
+  it('the same person', () => {
+    expect(kinship(motherOnly, 'cuOng', 'cuOng')!.relation).toBe('chính bạn');
+  });
+
+  for (const region of ['bac', 'trung', 'nam'] as const) {
+    it(`bên nội vs bên ngoại with a missing parent (${region})`, () => {
+      const fam: People = {
+        ongNoi: P('Ông Nội', 'm', wed('baNoi')),
+        baNoi: P('Bà Nội', 'f', wed('ongNoi')),
+        ongNgoai: P('Ông Ngoại', 'm', wed('baNgoai')),
+        baNgoai: P('Bà Ngoại', 'f', wed('ongNgoai')),
+        bo: P('Bố', 'm', { motherId: 'baNoi', ...wed('me') }),
+        me: P('Mẹ', 'f', { fatherId: 'ongNgoai', ...wed('bo') }),
+        toi: P('Tôi', 'm', kids('bo', 'me')),
+      };
+      expect(kinship(fam, 'toi', 'ongNoi', region)!.call).toBe('ông nội');
+      expect(kinship(fam, 'toi', 'baNgoai', region)!.call).toBe('bà ngoại');
+      expect(kinship(fam, 'ongNoi', 'toi', region)!.relation).toBe('cháu nội');
+      expect(kinship(fam, 'baNgoai', 'toi', region)!.relation).toBe('cháu ngoại');
+    });
+  }
+});

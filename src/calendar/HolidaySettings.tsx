@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { setSettings, useSettings } from '../app/settings';
+import { setCountry, setSettings, useSettings } from '../app/settings';
 import type { FamilyDate } from '../data/types';
 import { dateError } from '../data/dates';
 import { useT } from '../i18n';
@@ -14,8 +14,6 @@ export function HolidaySettings() {
   const [editing, setEditing] = useState<CustomHoliday | 'new' | null>(null);
   const label = (c: CountryCode) => `${COUNTRY_INFO[c].flag} ${COUNTRY_INFO[c][s.lang]}`;
 
-  const setCountry = (country: CountryCode) =>
-    setSettings({ country, extraCountries: s.extraCountries.filter((c) => c !== country) });
   const toggleExtra = (c: CountryCode) =>
     setSettings({
       extraCountries: s.extraCountries.includes(c)
@@ -134,20 +132,24 @@ function HolidayForm({
   );
   const [touched, setTouched] = useState(false);
 
-  const error = !name.trim()
-    ? t('required')
+  const shown = yearly ? { ...date, y: undefined } : date;
+  // the date box shows its own date errors: the form adds only what it doesn't, once per field
+  const dateProblem = dateError(shown);
+  const formError = !name.trim()
+    ? t('holidayNameRequired')
     : !date.d || !date.m
       ? t('needDayMonth')
       : !yearly && !date.y
         ? t('needYear')
-        : dateError(yearly ? { ...date, y: undefined } : date);
+        : null;
+  const error = formError ?? dateProblem;
 
   const save = () => {
     setTouched(true);
     if (error) return;
     onSave({
       id: initial?.id ?? Math.random().toString(36).slice(2, 10),
-      name: name.trim().slice(0, 60),
+      name: name.normalize('NFC').trim().slice(0, 60),
       cal: date.cal,
       d: date.d!,
       m: date.m!,
@@ -157,7 +159,7 @@ function HolidayForm({
   };
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} className="compact">
       <h2>{initial ? t('editHoliday') : t('addHoliday')}</h2>
       <div className="stack">
         <label className="field">
@@ -191,11 +193,11 @@ function HolidayForm({
         </div>
         <div className="field">
           <span>{t('holidayDate')}</span>
-          <DateInput value={date} onChange={setDate} testId="holiday-date" />
+          <DateInput value={shown} onChange={setDate} testId="holiday-date" withYear={!yearly} />
         </div>
-        {touched && error && (
+        {touched && formError && (
           <div className="error" role="alert" data-testid="holiday-error">
-            {error}
+            {formError}
           </div>
         )}
         <button className="btn" data-testid="holiday-save" onClick={save}>

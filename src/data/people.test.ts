@@ -3,6 +3,7 @@ import {
   addPersonUpdates,
   applyUpdates,
   byGeneration,
+  childrenMissingParent,
   childrenOf,
   deletePersonUpdates,
   editPersonUpdates,
@@ -258,5 +259,58 @@ describe('LG-19 thêm anh/chị/em: thứ tự con', () => {
       x: { name: 'X', gender: 'm', fatherId: 'ba' },
     };
     expect(siblingOrder(p, 'x', true)).toEqual({ order: 1, updates: { 'people/x/order': 2 } });
+  });
+});
+
+describe('"Thêm vợ/chồng" for someone whose children have only them as a parent (QA 1.3)', () => {
+  const fam: People = {
+    ba: P('Cụ Bà', 'f'),
+    con1: P('Con 1', 'm', { motherId: 'ba' }),
+    con2: P('Con 2', 'f', { motherId: 'ba' }),
+    conRieng: P('Con Riêng', 'm', { motherId: 'ba', fatherId: 'khac' }),
+    khac: P('Người Khác', 'm'),
+  };
+  it('lists the children missing a father for a new husband only', () => {
+    expect(childrenMissingParent(fam, 'ba', 'm').sort()).toEqual(['con1', 'con2']);
+    expect(childrenMissingParent(fam, 'ba', 'f')).toEqual([]);
+  });
+  it('the new husband becomes their father; a child with a father is untouched', () => {
+    const u = addPersonUpdates(
+      fam,
+      'ong',
+      P('Cụ Ông', 'm'),
+      { spouseId: 'ba', sharedChildren: ['con1', 'con2', 'conRieng'] },
+      1,
+    );
+    expect(u['people/con1/fatherId']).toBe('ong');
+    expect(u['people/con2/fatherId']).toBe('ong');
+    expect(u['people/conRieng/fatherId']).toBeUndefined();
+    expect(u['people/ba/spouses/ong']).toBe(true);
+  });
+  it('without sharedChildren nothing else is written', () => {
+    const u = addPersonUpdates(fam, 'ong', P('Cụ Ông', 'm'), { spouseId: 'ba' }, 1);
+    expect(Object.keys(u).sort()).toEqual(['people/ba/spouses/ong', 'people/ong']);
+  });
+});
+
+describe('QA 1.7 people list in family order', () => {
+  it('branch by branch, children in birth order, spouses beside', () => {
+    const fam: People = {
+      ong: P('Ông', 'm', { spouses: { ba: true } }),
+      ba: P('Bà', 'f', { spouses: { ong: true } }),
+      thu: P('An Thứ', 'm', { fatherId: 'ong', motherId: 'ba', order: 2 }),
+      truong: P('Zung Trưởng', 'm', { fatherId: 'ong', motherId: 'ba', order: 1 }),
+      chauTruong: P('Cháu Của Trưởng', 'f', { fatherId: 'truong' }),
+      chauThu: P('A Cháu Của Thứ', 'f', { fatherId: 'thu' }),
+    };
+    const gens = computeGenerations(fam);
+    const fam3 = byGeneration(fam, gens, 'family');
+    const g2 = fam3.find(([g]) => g === gens.truong)![1];
+    expect(g2).toEqual(['truong', 'thu']);
+    const g3 = fam3.find(([g]) => g === gens.chauTruong)![1];
+    expect(g3).toEqual(['chauTruong', 'chauThu']);
+    // A–Z still available
+    const az = byGeneration(fam, gens, 'az').find(([g]) => g === gens.truong)![1];
+    expect(az).toEqual(['thu', 'truong']);
   });
 });

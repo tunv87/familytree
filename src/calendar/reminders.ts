@@ -144,7 +144,7 @@ export function gioMessage(e: FamilyEvent, people: People, link: string): string
   const l = solarToLunar(e.date.day, e.date.month, e.date.year);
   return [
     `🕯️ Giỗ ${honorific(p)}`,
-    `Ngày ${l.day}/${l.month}${l.leap ? ' nhuận' : ''} âm lịch, tức ${weekday(e.date)} ${e.date.day}/${e.date.month}/${e.date.year}.`,
+    `Ngày ${l.day}/${l.month}${l.leap ? ' nhuận' : ''} âm lịch, tức ${weekday(e.date)} ${e.date.day}/${e.date.month}/${e.date.year}${e.count ? ` (giỗ lần thứ ${e.count})` : ''}.`,
     'Con cháu nhớ về thắp hương.',
     `Xem gia phả: ${link}`,
   ].join('\n');

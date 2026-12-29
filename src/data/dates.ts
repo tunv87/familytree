@@ -76,6 +76,10 @@ export function dateError(d: FamilyDate | undefined): string | null {
     return d.cal === 'l' ? t('dateErrLunarDay') : t('dateErrDay');
   if (d.y !== undefined && (d.y < 1000 || d.y > 2200)) return t('dateErrYear');
   if (d.d && !d.m) return t('dateErrNeedMonth');
+  // day + month without a year (a yearly holiday, an old ancestor): still no 30/2, 31/4…
+  // (2000 is a leap year, so 29/2 stays allowed)
+  if (d.cal === 's' && d.d && d.m && d.y === undefined && !isValidSolar(d.d, d.m, 2000))
+    return t('dateErrNoSuchDay');
   if (isComplete(d)) {
     if (d.cal === 's' && !isValidSolar(d.d, d.m, d.y)) return t('dateErrNoSuchDay');
     if (d.cal === 'l' && !lunarToSolar(d.d, d.m, d.y, Boolean(d.leap)))

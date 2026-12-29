@@ -3,7 +3,7 @@ import { kinship } from '../data/kinship';
 import type { People } from '../data/people';
 import type { Person } from '../data/types';
 import { randomFamily } from '../test/randomFamily';
-import { cardSubtitle, fit, kinBadge } from './card';
+import { cardSubtitle, fit, kinBadge, subtitleRoom } from './card';
 import { CARD_W, PHOTO_CARD_W } from './layout';
 
 const P = (name: string, gender: Person['gender'], extra: Partial<Person> = {}): Person => ({
@@ -13,37 +13,39 @@ const P = (name: string, gender: Person['gender'], extra: Partial<Person> = {}):
 });
 
 describe('LG-17 dòng phụ trên ô cây (mock: đã mất D3, còn sống bỏ chữ "Sinh")', () => {
-  it('passed away: "(1960–2022), 20/8 ÂL" — years and the lunar giỗ date', () => {
+  it('passed away: "1960–2022" and "Giỗ 20/8 ÂL" on two lines (QA 1.4: ÂL never cut)', () => {
     const p = P('Nguyễn Văn A', 'm', {
       deceased: true,
       birth: { cal: 's', y: 1960 },
       death: { cal: 'l', d: 20, m: 8, y: 2022 },
     });
-    expect(cardSubtitle(p, PHOTO_CARD_W)).toBe('(1960–2022), 20/8 ÂL');
+    expect(cardSubtitle(p, PHOTO_CARD_W)).toEqual(['1960–2022', 'Giỗ 20/8 ÂL']);
   });
 
   it('a solar death date is turned into the lunar giỗ date', () => {
     // 10/3 âm năm 2022 = 10/4/2022 dương
     const p = P('B', 'f', { deceased: true, death: { cal: 's', d: 10, m: 4, y: 2022 } });
-    expect(cardSubtitle(p, PHOTO_CARD_W)).toBe('(?–2022), 10/3 ÂL');
+    expect(cardSubtitle(p, PHOTO_CARD_W)).toEqual(['?–2022', 'Giỗ 10/3 ÂL']);
   });
 
   it('shows whatever is known', () => {
-    expect(cardSubtitle(P('C', 'm', { deceased: true }), PHOTO_CARD_W)).toBe('Đã mất');
+    expect(cardSubtitle(P('C', 'm', { deceased: true }), PHOTO_CARD_W)).toEqual(['Đã mất']);
     expect(
       cardSubtitle(P('D', 'm', { deceased: true, death: { cal: 'l', d: 1, m: 9 } }), PHOTO_CARD_W),
-    ).toBe('1/9 ÂL');
+    ).toEqual(['Giỗ 1/9 ÂL']);
     expect(
       cardSubtitle(P('E', 'm', { deceased: true, birth: { cal: 's', y: 1900 } }), PHOTO_CARD_W),
-    ).toBe('(1900–?)');
+    ).toEqual(['1900–?']);
   });
 
   it('living: birth year and where they live, no "Sinh"', () => {
     const p = P('F', 'm', { birth: { cal: 's', y: 1987 }, place: 'Đà Nẵng' });
-    expect(cardSubtitle(p, PHOTO_CARD_W)).toBe('1987 · Đà Nẵng');
-    expect(cardSubtitle(P('G', 'f', { place: 'Huế' }), PHOTO_CARD_W)).toBe('Huế');
-    expect(cardSubtitle(P('H', 'f', { birth: { cal: 's', y: 2018 } }), PHOTO_CARD_W)).toBe('2018');
-    expect(cardSubtitle(P('I', 'f'), PHOTO_CARD_W)).toBe('');
+    expect(cardSubtitle(p, PHOTO_CARD_W)).toEqual(['1987 · Đà Nẵng']);
+    expect(cardSubtitle(P('G', 'f', { place: 'Huế' }), PHOTO_CARD_W)).toEqual(['Huế']);
+    expect(cardSubtitle(P('H', 'f', { birth: { cal: 's', y: 2018 } }), PHOTO_CARD_W)).toEqual([
+      '2018',
+    ]);
+    expect(cardSubtitle(P('I', 'f'), PHOTO_CARD_W)).toEqual([]);
   });
 
   it('long lines are cut with "…" to fit the card', () => {
@@ -51,10 +53,23 @@ describe('LG-17 dòng phụ trên ô cây (mock: đã mất D3, còn sống bỏ
       birth: { cal: 's', y: 1987 },
       place: 'Thành phố Hồ Chí Minh, Việt Nam',
     });
-    const small = cardSubtitle(p, PHOTO_CARD_W);
+    const [small] = cardSubtitle(p, PHOTO_CARD_W);
     expect([...small].length).toBeLessThanOrEqual(20);
     expect(small.endsWith('…')).toBe(true);
-    expect([...cardSubtitle(p, CARD_W)].length).toBeLessThanOrEqual(24);
+    expect([...cardSubtitle(p, CARD_W)[0]].length).toBeLessThanOrEqual(24);
+  });
+
+  it('the giỗ line always fits whole, without "…"', () => {
+    const p = P('K', 'm', {
+      deceased: true,
+      birth: { cal: 's', y: 1975 },
+      death: { cal: 'l', d: 25, m: 12, y: 2003 },
+    });
+    for (const w of [CARD_W, PHOTO_CARD_W]) {
+      const lines = cardSubtitle(p, w);
+      expect(lines).toEqual(['1975–2003', 'Giỗ 25/12 ÂL']);
+      for (const l of lines) expect([...l].length).toBeLessThanOrEqual(subtitleRoom(w));
+    }
     expect(fit('ngắn', 10)).toBe('ngắn');
   });
 });

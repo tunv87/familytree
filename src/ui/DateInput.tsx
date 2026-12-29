@@ -10,10 +10,13 @@ export function DateInput({
   value,
   onChange,
   testId,
+  withYear = true,
 }: {
   value: FamilyDate;
   onChange: (d: FamilyDate) => void;
   testId: string;
+  /** false: day and month only (a holiday repeated every year) */
+  withYear?: boolean;
 }) {
   const t = useT();
   const error = dateError(value);
@@ -34,26 +37,28 @@ export function DateInput({
           </button>
         ))}
       </div>
-      <div className="dmy">
+      <div className={withYear ? 'dmy' : 'dmy no-year'}>
         {(
           [
             ['d', t('day'), 2],
             ['m', t('month'), 2],
             ['y', t('year'), 4],
           ] as const
-        ).map(([k, label, len]) => (
-          <label key={k}>
-            <span>{label}</span>
-            <input
-              className="text-input"
-              inputMode="numeric"
-              maxLength={len}
-              value={value[k] ?? ''}
-              data-testid={`${testId}-${k}`}
-              onChange={(e) => set({ [k]: num(e.target.value) })}
-            />
-          </label>
-        ))}
+        )
+          .filter(([k]) => withYear || k !== 'y')
+          .map(([k, label, len]) => (
+            <label key={k}>
+              <span>{label}</span>
+              <input
+                className="text-input"
+                inputMode="numeric"
+                maxLength={len}
+                value={value[k] ?? ''}
+                data-testid={`${testId}-${k}`}
+                onChange={(e) => set({ [k]: num(e.target.value) })}
+              />
+            </label>
+          ))}
       </div>
       {value.cal === 'l' && (
         <label className="check">

@@ -10,6 +10,8 @@ export function PeopleScreen() {
   const t = useT();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
+  // within a generation: by branch and birth order, like a person's "Con" list (QA 1.7)
+  const [sort, setSort] = useState<'family' | 'az'>('family');
   return (
     <FamilyGate title={t('people')}>
       {({ people, generations, isAdmin }) => {
@@ -51,6 +53,26 @@ export function PeopleScreen() {
                   onChange={(e) => setQuery(e.target.value)}
                   data-testid="search"
                 />
+                {!results && (
+                  <div className="segmented" role="group" aria-label={t('sortBy')}>
+                    <button
+                      type="button"
+                      aria-pressed={sort === 'family'}
+                      data-testid="sort-family"
+                      onClick={() => setSort('family')}
+                    >
+                      {t('sortBirthOrder')}
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={sort === 'az'}
+                      data-testid="sort-az"
+                      onClick={() => setSort('az')}
+                    >
+                      A–Z
+                    </button>
+                  </div>
+                )}
                 {results ? (
                   <div className="list">
                     {results.length === 0 && <div className="muted center">{t('noResults')}</div>}
@@ -66,7 +88,7 @@ export function PeopleScreen() {
                     ))}
                   </div>
                 ) : (
-                  byGeneration(people, generations).map(([g, ids]) => (
+                  byGeneration(people, generations, sort).map(([g, ids]) => (
                     <section key={String(g)} className="list">
                       <h2 className="section-title">
                         {g ? t('generation', { n: g }) : t('notLinked')}

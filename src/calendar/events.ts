@@ -115,3 +115,11 @@ export function monthGrid(year: number, month: number): DayCell[] {
   // drop a trailing week that is entirely next month
   return cells.slice(35).every((c) => !c.inMonth) ? cells.slice(0, 35) : cells;
 }
+
+/** The next giỗ of one person on or after `from` (searching this year and the next two). */
+export function nextGio(people: People, id: string, from: SolarDate): FamilyEvent | null {
+  const only: People = people[id] ? { [id]: people[id] } : {};
+  for (let y = from.year; y <= from.year + 2; y++)
+    for (const e of eventsInYear(only, y)) if (e.type === 'gio' && jd(e.date) >= jd(from)) return e;
+  return null;
+}

@@ -1,4 +1,4 @@
-import { setSettings, useSettings } from '../app/settings';
+import { setLang, useSettings } from '../app/settings';
 
 /**
  * Quick language switch in every top bar (as in familygame): one button "VN | EN" with the
@@ -17,7 +17,7 @@ export function LangSwitch() {
       aria-label={
         lang === 'vi' ? 'Đổi sang tiếng Anh (English)' : 'Switch to Vietnamese (Tiếng Việt)'
       }
-      onClick={() => setSettings({ lang: next })}
+      onClick={() => setLang(next)}
     >
       <span className={lang === 'vi' ? 'on' : undefined}>VN</span>
       <span className={lang === 'en' ? 'on' : undefined}>EN</span>

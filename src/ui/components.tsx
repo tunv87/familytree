@@ -40,7 +40,8 @@ export function TopBar({
       ) : (
         (left ?? <span style={{ width: 'var(--tap)' }} />)
       )}
-      <h1 onClick={onTitleTap}>{title}</h1>
+      {/* no title (person page: the name is the page's own h1): no empty heading for readers */}
+      {title ? <h1 onClick={onTitleTap}>{title}</h1> : <span className="topbar-spacer" />}
       <div className="topbar-actions">
         <LangSwitch />
         {right}
@@ -87,10 +88,22 @@ export function Card({
   );
 }
 
-export function Modal({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
+export function Modal({
+  children,
+  onClose,
+  className,
+}: {
+  children: ReactNode;
+  onClose?: () => void;
+  /** extra class: "compact" for a form that must fit a short laptop screen */
+  className?: string;
+}) {
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+      <div
+        className={className ? `modal ${className}` : 'modal'}
+        onClick={(e) => e.stopPropagation()}
+      >
         {children}
       </div>
     </div>

@@ -21,7 +21,8 @@ test('LG-06 LG-02 calendar shows lunar days, Tết, giỗ from the family, and c
   await page.getByTestId('next-month').click();
   await expect(page.getByTestId('month-title')).toHaveText('Tháng 2, 2027');
   const tet = page.getByTestId('day-6');
-  await expect(tet).toHaveClass(/h-tet/);
+  // the red Tết mark comes from the holiday list, same as the day card (QA 1.5)
+  await expect(tet).toHaveClass(/hol-tet/);
   await expect(tet).toContainText('1/1');
   await tet.click();
   await expect(page.getByTestId('day-detail')).toContainText('mùng 1 tháng Giêng năm Đinh Mùi');
@@ -32,8 +33,12 @@ test('LG-06 LG-02 calendar shows lunar days, Tết, giỗ from the family, and c
   for (let i = 0; i < 2; i++) await page.getByTestId('next-month').click();
   await expect(page.getByTestId('month-title')).toHaveText('Tháng 4, 2027');
   await page.getByTestId('day-16').click();
-  await expect(page.getByTestId('event-gio-to00000001')).toContainText('Giỗ lần thứ 57');
-  await page.getByTestId('event-gio-to00000001').click();
+  const dayGio = page.getByTestId('day-detail').getByTestId('event-gio-to00000001');
+  await expect(dayGio).toContainText('Giỗ lần thứ 57');
+  // another month in view: its own list, since "Sắp tới" counts from today (QA 1.5)
+  await expect(page.getByTestId('month-list')).toContainText('Nguyễn Văn Tổ');
+  await expect(page.getByTestId('day-detail').getByTestId('message-to00000001')).toBeVisible();
+  await dayGio.click();
   await expect(page.getByTestId('person-name')).toHaveText('Nguyễn Văn Tổ');
   await page.goBack();
 
