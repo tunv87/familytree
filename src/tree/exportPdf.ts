@@ -45,7 +45,7 @@ export async function exportTreePdf(o: PdfOptions): Promise<{ blob: Blob; pages:
         o.thumbs ?? {},
       )
     : {};
-  const plan = planPdf(layout.width, layout.height, o.paper, o.mode);
+  const plan = planPdf(layout.width, layout.height, o.paper, o.mode, layout.gutter);
   const [pw, ph] = PAPER_MM[o.paper];
   const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: o.paper, compress: true });
   const canvas = document.createElement('canvas');
@@ -75,19 +75,30 @@ export async function exportTreePdf(o: PdfOptions): Promise<{ blob: Blob; pages:
     // tree area
     const ax = MARGIN_MM;
     const ay = MARGIN_MM + HEADER_MM;
+    // a sheet right of the first column keeps a blank band at its left for the labels
+    const band = pg.band * plan.scale;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(ax, ay, plan.areaW, plan.areaH);
+    ctx.rect(ax + band, ay, plan.areaW - band, plan.areaH);
     ctx.clip();
     // centre a single-sheet tree horizontally
     const offX = total === 1 ? (plan.areaW - layout.width * plan.scale) / 2 : 0;
-    ctx.translate(ax + offX, ay);
+    ctx.translate(ax + offX + band, ay);
     ctx.scale(plan.scale, plan.scale);
     ctx.translate(-pg.x, -pg.y);
     drawTree(ctx, layout, o.people, photos);
-    // a sheet further right than the first column: the labels again at its left edge
-    if (layout.gutter > 0 && pg.x > 0) drawGenLabels(ctx, layout, pg.x);
     ctx.restore();
+    if (pg.band > 0) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(ax, ay, band, plan.areaH);
+      ctx.clip();
+      ctx.translate(ax, ay);
+      ctx.scale(plan.scale, plan.scale);
+      ctx.translate(0, -pg.y);
+      drawGenLabels(ctx, layout);
+      ctx.restore();
+    }
 
     if (i > 0) pdf.addPage(o.paper, 'landscape');
     pdf.addImage(canvas.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, ph, undefined, 'FAST');

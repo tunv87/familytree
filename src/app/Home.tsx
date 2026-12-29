@@ -14,6 +14,7 @@ import {
   IconPlus,
   IconSample,
   IconTree,
+  IconSettings,
 } from '../ui/icons';
 
 /** The three guides (static pages, also found by search engines). */
@@ -41,8 +42,13 @@ export function Home() {
     if (taps.current.length >= 5) navigate('/debug');
   };
   const settings = (
-    <button className="icon-btn" aria-label={t('settings')} onClick={() => navigate('/settings')}>
-      ⚙️
+    <button
+      className="icon-btn svg-icon-btn"
+      aria-label={t('settings')}
+      data-testid="home-settings"
+      onClick={() => navigate('/settings')}
+    >
+      <IconSettings />
     </button>
   );
   const switchBtn = (

@@ -225,6 +225,7 @@ input {
   padding: 24px;
   width: 100%;
   max-width: 420px;
+  max-height: 90vh;
   max-height: 90dvh;
   overflow: auto;
   display: flex;
@@ -1810,6 +1811,7 @@ select.text-input {
 }
 /* dialogs: the buttons at the end stay visible while a long dialog scrolls */
 .modal > .stack:last-child,
+.modal > .modal-foot:last-child,
 .modal > .btn:last-child {
   position: sticky;
   bottom: -24px;
@@ -2033,4 +2035,40 @@ select.text-input {
 
 .loose-note .link-btn {
   min-height: 44px;
+}
+
+/* Phase 6: a dialog taller than the screen scrolls; its rows never shrink to fit (a
+   check-row's min-height of 44px let it squash to 44px and hide its text) */
+.modal > * {
+  flex-shrink: 0;
+}
+
+.check-row {
+  height: auto;
+  overflow: visible;
+}
+
+.check-row > span {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.modal-foot .btn {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* an SVG icon in a round top-bar button (Phase 6: ⚙️ looked different on every phone) */
+.svg-icon-btn {
+  color: var(--text);
+}
+
+.svg-icon-btn .icon {
+  width: 26px;
+  height: 26px;
+}
+
+.check-row.disabled {
+  opacity: 0.6;
 }

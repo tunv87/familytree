@@ -80,6 +80,7 @@ export const vi = {
   icsGio: 'Ngày giỗ ({n} năm)',
   icsBirthdays: 'Sinh nhật người thân',
   icsOwn: 'Ngày lễ riêng',
+  icsOwnNone: 'Chưa có — thêm ở Cài đặt → Ngày lễ riêng',
   remindButtonAll: 'Thêm vào lịch điện thoại',
   calendarFileReady: 'Đã tạo file lịch. Mở file vừa tải để thêm vào lịch điện thoại.',
   messageFamily: 'Chép tin nhắn báo giỗ',

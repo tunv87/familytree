@@ -85,6 +85,7 @@ export const en: Record<MessageKey, string> = {
   icsGio: 'Death anniversaries ({n} years)',
   icsBirthdays: 'Birthdays of relatives',
   icsOwn: 'My own holidays',
+  icsOwnNone: 'None yet — add them in Settings → My own holidays',
   remindButtonAll: 'Add to my phone’s calendar',
   calendarFileReady:
     'Calendar file created. Open the downloaded file to add it to your phone’s calendar.',

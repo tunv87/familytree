@@ -30,6 +30,9 @@ export interface PageArea {
   y: number;
   w: number;
   h: number;
+  /** a sheet right of the first column: tree px kept blank at its left for the "Đời N"
+   *  labels, before its part of the tree starts (Phase 6: labels never cover a card) */
+  band: number;
 }
 
 export interface PdfPlan {
@@ -44,7 +47,14 @@ export interface PdfPlan {
   areaH: number;
 }
 
-export function planPdf(treeW: number, treeH: number, paper: Paper, mode: PdfMode): PdfPlan {
+export function planPdf(
+  treeW: number,
+  treeH: number,
+  paper: Paper,
+  mode: PdfMode,
+  /** width of the tree's own label column (tree px): sheets further right repeat it */
+  gutter = 0,
+): PdfPlan {
   const [pw, ph] = PAPER_MM[paper];
   const areaW = pw - 2 * MARGIN_MM;
   const areaH = ph - 2 * MARGIN_MM - HEADER_MM;
@@ -57,21 +67,37 @@ export function planPdf(treeW: number, treeH: number, paper: Paper, mode: PdfMod
       scale,
       rows: 1,
       cols: 1,
-      pages: [{ row: 1, col: 1, x: 0, y: 0, w: treeW, h: treeH }],
+      pages: [{ row: 1, col: 1, x: 0, y: 0, w: treeW, h: treeH, band: 0 }],
       areaW,
       areaH,
     };
   }
   const scale = SCALE_COMFORT;
-  const stepW = (areaW - OVERLAP_MM) / scale;
   const stepH = (areaH - OVERLAP_MM) / scale;
   const tileW = areaW / scale;
   const tileH = areaH / scale;
-  const cols = Math.max(1, Math.ceil((treeW - tileW) / stepW) + 1);
+  const overlap = OVERLAP_MM / scale;
+  // columns: the first shows the tree's own label column; each later one keeps `gutter` px
+  // blank for the labels and shows a narrower slice of the tree
+  const colX: [number, number][] = [[0, tileW]];
+  while (colX[colX.length - 1][0] + colX[colX.length - 1][1] < treeW) {
+    const [x, w] = colX[colX.length - 1];
+    colX.push([x + w - overlap, tileW - gutter]);
+  }
+  const cols = colX.length;
   const rows = Math.max(1, Math.ceil((treeH - tileH) / stepH) + 1);
   const pages: PageArea[] = [];
   for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++)
-      pages.push({ row: r + 1, col: c + 1, x: c * stepW, y: r * stepH, w: tileW, h: tileH });
+    colX.forEach(([x, w], c) =>
+      pages.push({
+        row: r + 1,
+        col: c + 1,
+        x,
+        y: r * stepH,
+        w,
+        h: tileH,
+        band: c > 0 ? gutter : 0,
+      }),
+    );
   return { paper, scale, rows, cols, pages, areaW, areaH };
 }
