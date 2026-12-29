@@ -4,6 +4,8 @@ import { useT } from '../i18n';
 import { createLogger } from '../lib/logger';
 import { Modal } from '../ui/components';
 import { useThumbs } from '../data/photos';
+import type { Generations } from '../data/generations';
+import { GEN_GUTTER } from './drawTree';
 import { CARD_W, layoutTree, PHOTO_CARD_W } from './layout';
 import { planPdf, type Paper, type PdfMode } from './pdfPlan';
 
@@ -14,12 +16,15 @@ export function PdfDialog({
   rootId,
   title,
   viewing,
+  generations,
   onClose,
 }: {
   people: People;
   rootId?: string;
   /** "In cây đang xem: Họ Hoàng (nhà ngoại)" when another clan is on screen */
   viewing?: string;
+  /** "đời thứ" by person, for the labels in the left margin */
+  generations?: Generations;
   title: string;
   onClose: () => void;
 }) {
@@ -31,7 +36,12 @@ export function PdfDialog({
   const thumbs = useThumbs();
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState(false);
-  const layout = layoutTree(people, { rootId, cardW: withPhotos ? PHOTO_CARD_W : CARD_W });
+  const layout = layoutTree(people, {
+    rootId,
+    cardW: withPhotos ? PHOTO_CARD_W : CARD_W,
+    generations,
+    gutter: GEN_GUTTER,
+  });
   const plan = planPdf(layout.width, layout.height, paper, mode);
 
   const make = async () => {
@@ -43,6 +53,7 @@ export function PdfDialog({
       const { blob } = await exportTreePdf({
         people,
         rootId,
+        generations,
         title,
         paper,
         mode,

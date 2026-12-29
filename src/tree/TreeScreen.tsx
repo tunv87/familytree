@@ -12,8 +12,8 @@ import { useSettings } from '../app/settings';
 import { kinship } from '../data/kinship';
 import { useThumbs } from '../data/photos';
 import { kinBadge } from './card';
-import { CARD_H, layoutTree, PHOTO_CARD_W } from './layout';
-import { PanZoom, type PanZoomHandle } from './PanZoom';
+import { CARD_H, layoutTree, PHOTO_CARD_W, type GenerationRow } from './layout';
+import { PanZoom, type PanZoomHandle, type View } from './PanZoom';
 import { PdfDialog } from './PdfDialog';
 import { TreeSvg } from './TreeSvg';
 import type { CurrentFamily } from '../data/current';
@@ -45,8 +45,14 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
   const pz = useRef<PanZoomHandle>(null);
 
   const layout = useMemo(
-    () => layoutTree(people, { collapsed, rootId: rootId ?? undefined, cardW: PHOTO_CARD_W }),
-    [people, collapsed, rootId],
+    () =>
+      layoutTree(people, {
+        collapsed,
+        rootId: rootId ?? undefined,
+        cardW: PHOTO_CARD_W,
+        generations: fam.generations,
+      }),
+    [people, collapsed, rootId, fam.generations],
   );
   // dòng họ: a clan other than the main one, opened from a spouse's "↗ Họ nhà ngoại" (QA 2.2)
   const clans = clanIndex(withSiblingLinks(people, false));
@@ -149,6 +155,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
         <PdfDialog
           people={people}
           rootId={rootId ?? undefined}
+          generations={fam.generations}
           viewing={
             clanView
               ? t('printingView', {
@@ -267,6 +274,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
             width={layout.width}
             height={layout.height}
             handleRef={pz}
+            rail={(view) => <GenRail rows={layout.generations} view={view} />}
             initial={
               initialNode
                 ? { x: initialNode.x + PHOTO_CARD_W / 2, y: initialNode.y + CARD_H / 2 }
@@ -335,5 +343,28 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
         </div>
       )}
     </main>
+  );
+}
+
+/** "Đời 1", "Đời 2"… beside each row, wherever the tree is dragged or zoomed (QA 2.1). */
+function GenRail({ rows, view }: { rows: GenerationRow[]; view: View }) {
+  const t = useT();
+  return (
+    <>
+      {rows.map((g) => (
+        <div
+          key={g.yTop}
+          className="gen-label"
+          style={{ top: view.y + g.yCenter * view.s }}
+          title={t('genCount', { n: g.genNumber, count: g.count })}
+          data-testid={`gen-${g.genNumber}`}
+        >
+          <span className="gen-long">{t('genLabel', { n: g.genNumber })}</span>
+          <span className="gen-short" aria-hidden>
+            {t('genChip', { n: g.genNumber })}
+          </span>
+        </div>
+      ))}
+    </>
   );
 }
