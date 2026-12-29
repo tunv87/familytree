@@ -53,6 +53,13 @@ export function PeopleScreen() {
                   onChange={(e) => setQuery(e.target.value)}
                   data-testid="search"
                 />
+                <button
+                  className="link-btn people-how-to-call"
+                  data-testid="people-how-to-call"
+                  onClick={() => navigate('/kinship')}
+                >
+                  🗣️ {t('howToCall')} ›
+                </button>
                 {!results && (
                   <div className="segmented" role="group" aria-label={t('sortBy')}>
                     <button

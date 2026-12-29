@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom';
 /**
  * Hướng dẫn khi mở link lần đầu (Đợt 1, 3 bước trên mock):
  *  1. "Đây là gia phả họ …" — what this is, that it's view-only and needs no account;
@@ -53,6 +54,14 @@ const isStandalone = () =>
   (navigator as Navigator & { standalone?: boolean }).standalone === true;
 const isIos = () => /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+/** A computer (no touch screen to put an icon on): suggest a bookmark instead. */
+function isDesktop(): boolean {
+  return (
+    !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) &&
+    !(navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.userAgent))
+  );
+}
+
 export function Onboarding({
   fam,
   onDone,
@@ -61,6 +70,7 @@ export function Onboarding({
   onDone: () => void;
 }) {
   const t = useT();
+  const navigate = useNavigate();
   const steps = isStandalone() ? 2 : 3;
   const [step, setStep] = useState(1);
   const [query, setQuery] = useState('');
@@ -168,7 +178,34 @@ export function Onboarding({
         </>
       )}
 
-      {step === 3 && (
+      {step === 3 && isDesktop() && (
+        <>
+          {/* a computer: no home screen, a bookmark does the same (QA 3.2) */}
+          <h1 className="onb-title">{t('onbBookmarkTitle')}</h1>
+          <p className="onb-keys" data-testid="onb-bookmark">
+            {t('onbBookmarkHint', {
+              keys: /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘ + D' : 'Ctrl + D',
+            })}
+          </p>
+          <div className="action-bar">
+            <button className="btn onb-main" data-testid="onb-done" onClick={finish}>
+              {t('onbDone')}
+            </button>
+            <button
+              className="btn secondary"
+              data-testid="onb-to-tree"
+              onClick={() => {
+                finish();
+                navigate('/tree');
+              }}
+            >
+              {t('onbSkipToTree')}
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 3 && !isDesktop() && (
         <>
           <h1 className="onb-title">{t('onbInstallTitle')}</h1>
           <p className="muted">{t('onbInstallHint')}</p>

@@ -96,7 +96,11 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
     return out;
   }, [layout, people, meId, region]);
   const nodeOf = (id: string | null) => (id ? layout.nodes.find((n) => n.id === id) : undefined);
-  const initialNode = nodeOf(focusParam);
+  // on a phone, once the viewer has said who they are, open on their own card, close enough
+  // to read (0.9); "Toàn cây" still shows everything (QA 3.2)
+  const onPhone = typeof window !== 'undefined' && window.innerWidth < 640;
+  const meNode = !focusParam && onPhone ? nodeOf(meId) : undefined;
+  const initialNode = nodeOf(focusParam) ?? meNode;
 
   const toggle = (id: string) => {
     const next = new Set(collapsed);
@@ -277,7 +281,11 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
             rail={(view) => <GenRail rows={layout.generations} view={view} />}
             initial={
               initialNode
-                ? { x: initialNode.x + PHOTO_CARD_W / 2, y: initialNode.y + CARD_H / 2 }
+                ? {
+                    x: initialNode.x + PHOTO_CARD_W / 2,
+                    y: initialNode.y + CARD_H / 2,
+                    scale: meNode ? 0.9 : 1,
+                  }
                 : null
             }
           >
@@ -312,6 +320,15 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
               onClick={() => pz.current?.zoomBy(1 / 1.4)}
             >
               －
+            </button>
+            <button
+              className="icon-btn"
+              aria-label={t('howToCall')}
+              title={t('howToCall')}
+              data-testid="tree-how-to-call"
+              onClick={() => navigate(meId ? `/kinship?a=${meId}` : '/kinship')}
+            >
+              🗣️
             </button>
             <button
               className="icon-btn"

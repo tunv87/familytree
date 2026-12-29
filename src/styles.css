@@ -1860,3 +1860,10 @@ select.text-input {
   stroke-width: 1;
   stroke-dasharray: 6 6;
 }
+
+.onb-keys {
+  font-size: 1.1em;
+}
+.people-how-to-call {
+  align-self: flex-start;
+}
