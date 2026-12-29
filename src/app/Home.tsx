@@ -148,6 +148,13 @@ export function Home() {
         onClick={() => navigate('/people')}
         testId="home-people"
       />
+      <Card
+        emoji="🗣️"
+        title={t('howToCall')}
+        hint={t('howToCallHint')}
+        onClick={() => navigate('/kinship')}
+        testId="home-kinship"
+      />
       <div className="grow" />
       {/* nobody to invite to the sample family */}
       {fam.id !== DEMO_ID && (

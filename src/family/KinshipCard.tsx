@@ -75,6 +75,10 @@ export function KinshipCard({
       >
         {t('howToCall')} ›
       </button>
+      {/* on every profile: a phone shared by two people, or "Tôi" chosen by mistake (QA 3.2) */}
+      <button className="link-btn" data-testid="set-me" onClick={() => setMe(familyId, pid)}>
+        {t('setMeHere')}
+      </button>
     </div>
   );
 }
