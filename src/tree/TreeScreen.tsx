@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { searchPeople, spousesOf } from '../data/people';
 import { withSiblingLinks } from '../data/siblings';
-import { clanIndex, clanName, linkedClans } from './clans';
+import { clanIndex, clanName, linkedClans, sameSurnameAsAnother, unattached } from './clans';
 import { clanUrl } from './treeLinks';
 import { useT } from '../i18n';
 import { load, save } from '../lib/storage';
@@ -71,7 +71,6 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
     spousesOf(people, focusParam).some((sp) => clans.clanOf.get(sp) !== clanView)
       ? people[focusParam]
       : null;
-  const clanTitle = clanView ? t('clanTitle', { clan: clanName(people, clanView) }) : null;
   const openClan = (id: string, root: string) => navigate(clanUrl(people, root, id, current));
   const goBackToClan = () => {
     if (!backClan) return;
@@ -81,6 +80,21 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
     openClan(spouse || backClan, backClan);
   };
   const switchable = primary ? [primary, ...linkedClans(people, primary)] : [];
+  // "Họ Lê", or "Nhánh ông Nguyễn Quang Liệu" when another clan here has the same surname
+  // `short`: "Nhánh ông Liệu" for the top bar, where the full name would take five lines
+  const clanLabel = (root: string, short = false) => {
+    if (!sameSurnameAsAnother(people, root, switchable))
+      return t('clanTitle', { clan: clanName(people, root) });
+    const p = people[root];
+    const name = (short ? p?.name.trim().split(/\s+/).pop() : p?.name) ?? '';
+    return t(p?.gender === 'f' ? 'branchOfMs' : 'branchOfMr', { name });
+  };
+  const clanTitle = clanView ? clanLabel(clanView) : null;
+  // added but linked to nobody in the main tree (Phase 5, 7a)
+  const loose = useMemo(
+    () => (rootId ? [] : unattached(withSiblingLinks(people, false))),
+    [people, rootId],
+  );
 
   // danh xưng on every card once the viewer has said who they are ("Đây là tôi")
   const { me: meMap, region } = useSettings();
@@ -163,10 +177,9 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
           viewing={
             clanView
               ? t('printingView', {
-                  view:
-                    bridge?.gender === 'f'
-                      ? t('maternalView', { clan: clanName(people, clanView) })
-                      : clanTitle!,
+                  view: bridge
+                    ? t('familyOfView', { clan: clanTitle!, name: bridge.name })
+                    : clanTitle!,
                 })
               : undefined
           }
@@ -182,7 +195,7 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
       )}
       <TopBar
         title={
-          clanTitle ??
+          (clanView && clanLabel(clanView, true)) ||
           (rootId && people[rootId] ? t('branchOf', { name: people[rootId].name }) : t('tree'))
         }
         right={
@@ -212,16 +225,15 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
         <div className="clan-banner" data-testid="clan-banner">
           {backClan && (
             <button className="btn secondary" data-testid="clan-back" onClick={goBackToClan}>
-              {t('backToClan', { clan: clanName(people, backClan) })}
+              {backClan === primary && sameSurnameAsAnother(people, backClan, switchable)
+                ? t('backToMain')
+                : t('backTo', { label: clanLabel(backClan) })}
             </button>
           )}
           <span className="clan-viewing" data-testid="clan-viewing">
             {bridge
-              ? t(bridge.gender === 'f' ? 'viewingClanOfWife' : 'viewingClanOfHusband', {
-                  clan: clanName(people, clanView),
-                  name: bridge.name,
-                })
-              : t('viewingClan', { clan: clanName(people, clanView) })}
+              ? t('viewingFamilyOf', { clan: clanTitle!, name: bridge.name })
+              : t('viewingClan', { clan: clanTitle! })}
           </span>
           {/* with only two clans the button above already switches between them */}
           {switchable.length > 2 && (
@@ -234,12 +246,31 @@ function TreeView({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
             >
               {switchable.map((c) => (
                 <option key={c} value={c}>
-                  {t('clanPeople', { clan: clanName(people, c), n: clans.size.get(c) ?? 0 })}
+                  {t('clanPeople', { clan: clanLabel(c), n: clans.size.get(c) ?? 0 })}
                 </option>
               ))}
             </select>
           )}
         </div>
+      )}
+      {loose.length > 0 && (
+        <details className="loose-note" data-testid="unattached">
+          <summary>⚠️ {t('unattached', { n: loose.length })}</summary>
+          <p className="muted small">{t('unattachedHint')}</p>
+          <ul>
+            {loose.map((id) => (
+              <li key={id}>
+                <button
+                  className="link-btn"
+                  data-testid={`unattached-${id}`}
+                  onClick={() => navigate(`/p/${id}`, { state: { from: '/tree' } })}
+                >
+                  {people[id].name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {searching && (
         <div className="tree-search">

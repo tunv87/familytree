@@ -156,6 +156,11 @@ export function PdfDialog({
       <button className="btn" disabled={Boolean(progress)} data-testid="make-pdf" onClick={make}>
         {progress ?? `📄 ${t('makePdf')}`}
       </button>
+      {!progress && (
+        <button className="btn secondary" data-testid="pdf-cancel" onClick={onClose}>
+          {t('cancel')}
+        </button>
+      )}
     </Modal>
   );
 }

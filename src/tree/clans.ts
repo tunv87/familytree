@@ -8,6 +8,7 @@
  * a link ("↗ Họ nhà ngoại (7)") that opens her clan, instead of being drawn twice or far away.
  */
 import { linkIndex, type LinkIndex, type People } from '../data/people';
+import { isVirtual } from '../data/siblings';
 
 /** People drawn as roots: no parents recorded and not married into a blood line.
  *  The first one is the main line (the biggest), which is also generation `top`. */
@@ -152,4 +153,28 @@ export function linkedClans(people: People, root: string): string[] {
 export function clanName(people: People, root: string): string {
   const name = people[root]?.name.trim() ?? '';
   return name.split(/\s+/)[0] ?? name;
+}
+
+/**
+ * Two clans with the same surname (a Nguyễn woman married into a Nguyễn family) can't be told
+ * apart by "Họ Nguyễn": name such a clan by its eldest, "Nhánh ông Nguyễn Quang Liệu" (Phase 5).
+ */
+export function sameSurnameAsAnother(people: People, root: string, roots: string[]): boolean {
+  const name = clanName(people, root).toLocaleLowerCase('vi');
+  return roots.some((r) => r !== root && clanName(people, r).toLocaleLowerCase('vi') === name);
+}
+
+/**
+ * People who belong neither to the main clan nor to a clan married into it: someone added and
+ * not yet linked to anyone, or a little family of their own. The main tree shows them off to
+ * the side where nobody looks, so the tree page lists them (Phase 5, 7a). Oldest first.
+ */
+export function unattached(people: People): string[] {
+  const { roots, clanOf } = clanIndex(people);
+  const main = roots[0];
+  if (!main) return [];
+  const ok = new Set([main, ...linkedClans(people, main)]);
+  return Object.keys(people)
+    .filter((id) => !isVirtual(id) && !ok.has(clanOf.get(id) ?? id))
+    .sort((a, b) => (people[a].birth?.y ?? 9999) - (people[b].birth?.y ?? 9999));
 }

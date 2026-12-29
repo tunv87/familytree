@@ -441,6 +441,40 @@ function childCall(people: People, rel: Relation, call: string, them: string, re
 }
 const CHILD = '__child_for_goi_thay_con__';
 
+/**
+ * Thông gia (Phase 5): my child married their child — the parents of a couple. Not blood and
+ * more than one marriage away, so relationPath doesn't reach them. They call each other ông / bà
+ * (anh / chị among friends); the relation says which side: "thông gia (ba của con dâu)".
+ */
+function thongGia(people: People, me: string, them: string, region: Region): Kinship | null {
+  if (!people[me] || !people[them]) return null;
+  const childrenOf = (id: string) =>
+    Object.keys(people).filter(
+      (c) => !isVirtual(c) && (people[c].fatherId === id || people[c].motherId === id),
+    );
+  const spouses = (id: string) => indexOf(people).spouses[id] ?? [];
+  const theirChildren = new Set(childrenOf(them));
+  for (const mine of childrenOf(me)) {
+    const theirs = spouses(mine).find((s) => theirChildren.has(s));
+    if (!theirs) continue;
+    if (theirChildren.has(mine)) continue; // siblings married? not thông gia
+    const g = people[them].gender;
+    const parent = g3(g, 'bố', 'mẹ', 'bố/mẹ');
+    const childInLaw = g3(people[theirs].gender, 'con rể', 'con dâu', 'con dâu/rể');
+    let relation = `thông gia (${parent} của ${childInLaw})`;
+    if (region !== 'bac')
+      relation = relation.replace('bố/mẹ', 'ba/má').replace('bố', 'ba').replace('mẹ', 'má');
+    return {
+      call: g3(g, 'ông', 'bà', 'ông/bà'),
+      self: g3(people[me].gender, 'ông', 'bà', 'ông/bà'),
+      relation,
+      path: [me, mine, theirs, them],
+      childCall: null,
+    };
+  }
+  return null;
+}
+
 export interface Kinship {
   /** I call them … */
   call: string;
@@ -464,7 +498,7 @@ export function kinship(
   people = withSiblingLinks(withInferredParents(people));
   const there = relationPath(people, me, them);
   const back = relationPath(people, them, me);
-  if (!there || !back) return null;
+  if (!there || !back) return thongGia(people, me, them, region);
   const t = addressTerms(people, there, them, region);
   const s = addressTerms(people, back, me, region);
   // "ông nội" calls himself "ông", not "ông nội"

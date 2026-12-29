@@ -32,7 +32,7 @@ test('QA 2.2 a wife from another clan: beside her husband, opens her clan and co
     await page.getByTestId('portal-p19').click();
     await expect(page).toHaveURL(/root=p20.*focus=p19/);
     await expect(page.getByTestId('clan-viewing')).toHaveText(
-      'Đang xem: Họ Hoàng (nhà ngoại của Hoàng Thị Thu)',
+      'Đang xem: Họ Hoàng (gia đình của Hoàng Thị Thu)',
     );
     await expect(page.getByTestId('clan-back')).toHaveText('← Về Họ Trần');
     await expect(page.getByTestId('card-p19')).toHaveClass(/focus/);
@@ -53,7 +53,7 @@ test('QA 2.2 a wife from another clan: beside her husband, opens her clan and co
     // printing says which tree is on screen
     await page.getByTestId('print').click();
     await expect(page.getByTestId('pdf-viewing')).toHaveText(
-      'In cây đang xem: Họ Hoàng (nhà ngoại)',
+      'In cây đang xem: Họ Hoàng (gia đình của Hoàng Thị Thu)',
     );
     await page.keyboard.press('Escape');
 

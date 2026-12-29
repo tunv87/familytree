@@ -169,7 +169,7 @@ export function TreeSvg({
             {portal && (
               <g
                 className={`tree-portal${n.tone !== undefined ? ` ${tone(n.tone)}` : ''}`}
-                transform={`translate(${(CARD_W - badgeWidth(portal)) / 2},${CARD_H - 11})`}
+                transform={`translate(${(CARD_W - badgeWidth(portal)) / 2},${CARD_H - 5})`}
                 data-testid={`portal-${n.id}`}
                 role="link"
                 tabIndex={0}
