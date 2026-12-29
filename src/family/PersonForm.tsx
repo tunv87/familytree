@@ -8,6 +8,7 @@ import {
   addPersonUpdates,
   editPersonUpdates,
   inverseUpdates,
+  childrenMissingParent,
   siblingOrder,
   spousesOf,
   type NewPersonLinks,
@@ -125,6 +126,11 @@ function PersonForm({
   }, []);
   const [form, setForm] = useState<FormState>(initial);
   const [otherParent, setOtherParent] = useState<string>(parentSpouses[0] ?? '');
+  // "Thêm vợ/chồng" for someone whose children have only them as a parent: offer to make the
+  // new spouse their other parent too (on by default for a first marriage)
+  const spouseIsFirst = spouseId ? spousesOf(people, spouseId).length === 0 : false;
+  const [shareChildren, setShareChildren] = useState(spouseIsFirst);
+  const orphans = spouseId ? childrenMissingParent(people, spouseId, form.gender) : [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmLeave, setConfirmLeave] = useState(false);
@@ -191,7 +197,11 @@ function PersonForm({
         nav.goTo(`/p/${editId}`);
       } else {
         const id = randomId(12);
-        const links: NewPersonLinks = { spouseId, childId };
+        const links: NewPersonLinks = {
+          spouseId,
+          childId,
+          ...(shareChildren && orphans.length ? { sharedChildren: orphans } : {}),
+        };
         let orderUpdates = {};
         if (sibling && siblingId && sibKind) {
           // through their parents; or, when those aren't in the family, linked directly
@@ -379,6 +389,17 @@ function PersonForm({
                 ))}
               </div>
             </div>
+
+            {spouseId && orphans.length > 0 && (
+              <label className="check" data-testid="share-children">
+                <input
+                  type="checkbox"
+                  checked={shareChildren}
+                  onChange={(e) => setShareChildren(e.target.checked)}
+                />
+                <span>{t('shareChildren', { n: orphans.length })}</span>
+              </label>
+            )}
 
             {parentId && parentSpouses.length > 0 && (
               <label className="field">

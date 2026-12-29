@@ -3,6 +3,7 @@ import {
   addPersonUpdates,
   applyUpdates,
   byGeneration,
+  childrenMissingParent,
   childrenOf,
   deletePersonUpdates,
   editPersonUpdates,
@@ -258,5 +259,36 @@ describe('LG-19 thêm anh/chị/em: thứ tự con', () => {
       x: { name: 'X', gender: 'm', fatherId: 'ba' },
     };
     expect(siblingOrder(p, 'x', true)).toEqual({ order: 1, updates: { 'people/x/order': 2 } });
+  });
+});
+
+describe('"Thêm vợ/chồng" for someone whose children have only them as a parent (QA 1.3)', () => {
+  const fam: People = {
+    ba: P('Cụ Bà', 'f'),
+    con1: P('Con 1', 'm', { motherId: 'ba' }),
+    con2: P('Con 2', 'f', { motherId: 'ba' }),
+    conRieng: P('Con Riêng', 'm', { motherId: 'ba', fatherId: 'khac' }),
+    khac: P('Người Khác', 'm'),
+  };
+  it('lists the children missing a father for a new husband only', () => {
+    expect(childrenMissingParent(fam, 'ba', 'm').sort()).toEqual(['con1', 'con2']);
+    expect(childrenMissingParent(fam, 'ba', 'f')).toEqual([]);
+  });
+  it('the new husband becomes their father; a child with a father is untouched', () => {
+    const u = addPersonUpdates(
+      fam,
+      'ong',
+      P('Cụ Ông', 'm'),
+      { spouseId: 'ba', sharedChildren: ['con1', 'con2', 'conRieng'] },
+      1,
+    );
+    expect(u['people/con1/fatherId']).toBe('ong');
+    expect(u['people/con2/fatherId']).toBe('ong');
+    expect(u['people/conRieng/fatherId']).toBeUndefined();
+    expect(u['people/ba/spouses/ong']).toBe(true);
+  });
+  it('without sharedChildren nothing else is written', () => {
+    const u = addPersonUpdates(fam, 'ong', P('Cụ Ông', 'm'), { spouseId: 'ba' }, 1);
+    expect(Object.keys(u).sort()).toEqual(['people/ba/spouses/ong', 'people/ong']);
   });
 });

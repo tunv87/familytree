@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
-import { cardContent, cardSubtitle, LINE_H } from './card';
+import { cardContent, cardSubtitle, LINE_H, SUB_H } from './card';
 import { CARD_H, type TreeLayout } from './layout';
 
 /** Draws a laid-out tree. Colours come from CSS classes (see .tree-* in styles.css). */
@@ -99,11 +99,17 @@ export function TreeSvg({
                 {l}
               </text>
             ))}
-            {years && (
-              <text x={c.textX} y={c.yearsY} className="tree-years" textAnchor={c.anchor}>
-                {years}
+            {years.map((l, i) => (
+              <text
+                key={`s${i}`}
+                x={c.textX}
+                y={c.yearsY + i * SUB_H}
+                className="tree-years"
+                textAnchor={c.anchor}
+              >
+                {l}
               </text>
-            )}
+            ))}
             {badge && (
               <g
                 className={`tree-badge${isMe ? ' me' : ''}`}

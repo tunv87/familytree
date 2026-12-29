@@ -26,16 +26,16 @@ describe('LG-15 ảnh đại diện: cắt vuông và kiểm dữ liệu', () =>
 
 describe('LG-15 ô trên cây kiểu B (ảnh bên trái tên)', () => {
   it('text-only cards centre the name; photo cards put it right of the photo', () => {
-    const plain = cardContent('Nguyễn Văn An', '1950', CARD_W);
+    const plain = cardContent('Nguyễn Văn An', ['1950'], CARD_W);
     expect(plain).toMatchObject({ photo: null, anchor: 'middle', textX: CARD_W / 2 });
-    const photo = cardContent('Nguyễn Văn An', '1950', PHOTO_CARD_W);
+    const photo = cardContent('Nguyễn Văn An', ['1950'], PHOTO_CARD_W);
     expect(photo.photo).not.toBeNull();
     expect(photo.anchor).toBe('start');
     expect(photo.textX).toBeGreaterThan(photo.photo!.cx + photo.photo!.r);
   });
 
   it('long names wrap to two lines that fit beside the photo', () => {
-    const c = cardContent('Nguyễn Phúc Vĩnh Thụy Bảo Hoàng Nguyễn Thị Hồng Hạnh', '', PHOTO_CARD_W);
+    const c = cardContent('Nguyễn Phúc Vĩnh Thụy Bảo Hoàng Nguyễn Thị Hồng Hạnh', [], PHOTO_CARD_W);
     expect(c.lines).toHaveLength(2);
     for (const l of c.lines) expect([...l.replace(/…$/, '')].length).toBeLessThanOrEqual(13);
   });

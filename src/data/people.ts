@@ -5,7 +5,7 @@
  */
 import { currentLang } from '../i18n';
 import { isVirtual, withSiblingLinks } from './siblings';
-import type { Person } from './types';
+import type { Gender, Person } from './types';
 
 export type People = Record<string, Person>;
 
@@ -154,6 +154,23 @@ export interface NewPersonLinks {
   childId?: string;
   /** brother / sister of this person, linked directly (their parents aren't in the family) */
   siblingId?: string;
+  /** "Thêm vợ/chồng": these children of the spouse, who miss that parent, get the new person */
+  sharedChildren?: string[];
+}
+
+/**
+ * Children of `spouseId` with the other parent's slot still empty, that a new spouse of this
+ * gender could fill (a new wife fills `motherId`, a new husband `fatherId`).
+ */
+export function childrenMissingParent(people: People, spouseId: string, gender: Gender): string[] {
+  return childrenOf(people, spouseId).filter((c) => {
+    const k = people[c];
+    const fatherGone = !k.fatherId || !people[k.fatherId];
+    const motherGone = !k.motherId || !people[k.motherId];
+    if (gender === 'f') return motherGone;
+    if (gender === 'm') return fatherGone;
+    return fatherGone !== motherGone;
+  });
 }
 
 /**
@@ -180,6 +197,21 @@ export function addPersonUpdates(
   if (links.siblingId && people[links.siblingId]) {
     p.siblings = { ...(p.siblings ?? {}), [links.siblingId]: true };
     u[`people/${links.siblingId}/siblings/${id}`] = true;
+  }
+  for (const c of links.sharedChildren ?? []) {
+    const k = people[c];
+    if (!k) continue;
+    const fatherGone = !k.fatherId || !people[k.fatherId];
+    const motherGone = !k.motherId || !people[k.motherId];
+    const field =
+      person.gender === 'f'
+        ? 'motherId'
+        : person.gender === 'm'
+          ? 'fatherId'
+          : fatherGone
+            ? 'fatherId'
+            : 'motherId';
+    if (field === 'fatherId' ? fatherGone : motherGone) u[`people/${c}/${field}`] = id;
   }
   if (links.childId && people[links.childId]) {
     const child = people[links.childId];

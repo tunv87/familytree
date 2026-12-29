@@ -19,6 +19,7 @@ import {
   spousesOf,
   type People,
 } from '../data/people';
+import { withInferredParents } from '../data/inferParents';
 import type { FamilyDate } from '../data/types';
 import { useT } from '../i18n';
 import { createLogger } from '../lib/logger';
@@ -98,10 +99,12 @@ function PersonView({
   };
   const gio = p.deceased ? nextDeathAnniversary(p.death, today) : null;
   const bday = !p.deceased ? nextBirthday(p.birth, today) : null;
-  const parents = parentsOf(people, pid);
+  // a child linked to only one of a couple shows under both (display only, nothing is saved)
+  const linked = withInferredParents(people);
+  const parents = parentsOf(linked, pid);
   const spouses = spousesOf(people, pid);
-  const children = childrenOf(people, pid);
-  const siblings = siblingsOf(people, pid);
+  const children = childrenOf(linked, pid);
+  const siblings = siblingsOf(linked, pid);
   const childGenderLabel = (id: string) =>
     people[id].order ? t('birthOrderN', { n: people[id].order! }) : undefined;
   return (

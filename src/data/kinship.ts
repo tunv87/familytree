@@ -8,6 +8,7 @@
  *    they call me, so it's computed from the reverse path, never written separately.
  */
 import { linkIndex, type LinkIndex, type People } from './people';
+import { withInferredParents } from './inferParents';
 import { isVirtual, withSiblingLinks } from './siblings';
 import type { Gender, Person } from './types';
 
@@ -458,8 +459,9 @@ export function kinship(
   them: string,
   region: Region = 'trung',
 ): Kinship | null {
+  // a child linked to only one of a couple counts as the child of both (display only), and
   // brothers and sisters linked directly are related through a parent nobody sees
-  people = withSiblingLinks(people);
+  people = withSiblingLinks(withInferredParents(people));
   const there = relationPath(people, me, them);
   const back = relationPath(people, them, me);
   if (!there || !back) return null;

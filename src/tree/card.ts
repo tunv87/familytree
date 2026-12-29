@@ -17,23 +17,27 @@ export interface CardContent {
   lines: string[];
   /** baseline of the first name line */
   nameY: number;
-  /** baseline of the years line (when there are years) */
+  /** baseline of the first small line (when there is one); the next is SUB_H below */
   yearsY: number;
 }
 
 export const LINE_H = 17;
+/** line height of the small lines under the name */
+export const SUB_H = 15;
 
-export function cardContent(name: string, years: string, cardW: number): CardContent {
+export function cardContent(name: string, sub: string[], cardW: number): CardContent {
   const withPhoto = cardW >= PHOTO_CARD_W;
   const lines = withPhoto ? wrapName(name, 13) : wrapName(name);
-  const nameY = years ? (lines.length === 1 ? 26 : 19) : lines.length === 1 ? 37 : 28;
+  // the whole block (name lines, then the small lines) is centred in the card
+  const height = lines.length * LINE_H + sub.length * SUB_H - 4;
+  const nameY = Math.round((CARD_H - height) / 2) + 12;
   return {
     photo: withPhoto ? { cx: 32, cy: CARD_H / 2, r: 22 } : null,
     textX: withPhoto ? 62 : cardW / 2,
     anchor: withPhoto ? 'start' : 'middle',
     lines,
     nameY,
-    yearsY: nameY + lines.length * LINE_H + 1,
+    yearsY: nameY + (lines.length - 1) * LINE_H + 18,
   };
 }
 
@@ -54,23 +58,24 @@ export function subtitleRoom(cardW: number): number {
 }
 
 /**
- * The small line under the name (chosen by the family on the mock):
- *  - passed away: "(1960–2022), 20/8 ÂL" — years and the lunar giỗ date, whatever is known;
+ * The small lines under the name:
+ *  - passed away: "1960–2022" and, on its own line, "Giỗ 20/8 ÂL" — so the ÂL is never cut
+ *    off (QA 1.4); whatever is known;
  *  - living: "1987 · TP. Hồ Chí Minh" — birth year and where they live (no "Sinh").
  */
-export function cardSubtitle(p: Person, cardW: number): string {
-  let text: string;
+export function cardSubtitle(p: Person, cardW: number): string[] {
+  const room = subtitleRoom(cardW);
   if (p.deceased) {
     const b = p.birth?.y;
     const d = p.death?.y;
-    const years = b || d ? `(${b ?? '?'}–${d ?? '?'})` : '';
+    const years = b || d ? `${b ?? '?'}–${d ?? '?'}` : '';
     const key = deathAnniversaryKey(p.death);
-    const gio = key ? `${key.d}/${key.m} ${t('lunarAbbr')}` : '';
-    text = [years, gio].filter(Boolean).join(', ') || t('deadShort');
-  } else {
-    text = [p.birth?.y, p.place].filter(Boolean).join(' · ');
+    const gio = key ? t('gioOn', { date: `${key.d}/${key.m} ${t('lunarAbbr')}` }) : '';
+    const lines = [years, gio].filter(Boolean);
+    return lines.length ? lines : [t('deadShort')];
   }
-  return fit(text, subtitleRoom(cardW));
+  const text = [p.birth?.y, p.place].filter(Boolean).join(' · ');
+  return text ? [fit(text, room)] : [];
 }
 
 /**

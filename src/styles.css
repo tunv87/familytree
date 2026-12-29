@@ -232,6 +232,19 @@ input {
   margin: 0;
   font-size: 1.4em;
 }
+/* forms that must fit a 1280×712 laptop without scrolling */
+.modal.compact {
+  padding: 18px 24px 24px;
+  gap: 10px;
+}
+.modal.compact .stack {
+  gap: 10px;
+}
+.modal.compact .btn {
+  min-height: 52px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
 
 @keyframes fade {
   from {
@@ -569,6 +582,10 @@ select.text-input {
   display: grid;
   grid-template-columns: 1fr 1fr 1.5fr;
   gap: 8px;
+}
+
+.dmy.no-year {
+  grid-template-columns: 1fr 1fr;
 }
 
 .dmy label {
@@ -1574,9 +1591,19 @@ select.text-input {
 }
 .modal > .btn:last-child {
   margin: 0 0 -24px;
+  /* the shared sticky rule above paints the strip white; a lone primary button keeps its red */
+  background: var(--primary);
+  color: var(--primary-ink);
   box-shadow:
     0 -8px 0 0 var(--surface),
     0 -14px 12px -10px rgba(0, 0, 0, 0.35);
+}
+.modal > .btn.secondary:last-child {
+  background: var(--surface);
+  color: var(--text);
+}
+.modal > .btn.secondary.danger:last-child {
+  color: var(--bad);
 }
 .banner-sub {
   font-weight: 600;

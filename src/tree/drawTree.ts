@@ -1,7 +1,7 @@
 /** Draws a laid-out tree on a 2D canvas (used for the printable PDF). Mirrors TreeSvg. */
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
-import { cardContent, cardSubtitle, LINE_H } from './card';
+import { cardContent, cardSubtitle, LINE_H, SUB_H } from './card';
 import { CARD_H, type TreeLayout } from './layout';
 
 const C = {
@@ -101,10 +101,8 @@ export function drawTree(
     ctx.fillStyle = C.text;
     ctx.font = `800 15px ${FONT}`;
     c.lines.forEach((l, i) => ctx.fillText(l, n.x + c.textX, n.y + c.nameY + i * LINE_H));
-    if (years) {
-      ctx.fillStyle = p.deceased ? C.deadText : C.muted;
-      ctx.font = `${p.deceased ? 700 : 400} 12px ${FONT}`;
-      ctx.fillText(years, n.x + c.textX, n.y + c.yearsY);
-    }
+    ctx.fillStyle = p.deceased ? C.deadText : C.muted;
+    ctx.font = `${p.deceased ? 700 : 400} 12px ${FONT}`;
+    years.forEach((l, i) => ctx.fillText(l, n.x + c.textX, n.y + c.yearsY + i * SUB_H));
   }
 }

@@ -134,13 +134,17 @@ function HolidayForm({
   );
   const [touched, setTouched] = useState(false);
 
-  const error = !name.trim()
-    ? t('required')
+  const shown = yearly ? { ...date, y: undefined } : date;
+  // the date box shows its own date errors: the form adds only what it doesn't, once per field
+  const dateProblem = dateError(shown);
+  const formError = !name.trim()
+    ? t('holidayNameRequired')
     : !date.d || !date.m
       ? t('needDayMonth')
       : !yearly && !date.y
         ? t('needYear')
-        : dateError(yearly ? { ...date, y: undefined } : date);
+        : null;
+  const error = formError ?? dateProblem;
 
   const save = () => {
     setTouched(true);
@@ -157,7 +161,7 @@ function HolidayForm({
   };
 
   return (
-    <Modal onClose={onClose}>
+    <Modal onClose={onClose} className="compact">
       <h2>{initial ? t('editHoliday') : t('addHoliday')}</h2>
       <div className="stack">
         <label className="field">
@@ -191,11 +195,11 @@ function HolidayForm({
         </div>
         <div className="field">
           <span>{t('holidayDate')}</span>
-          <DateInput value={date} onChange={setDate} testId="holiday-date" />
+          <DateInput value={shown} onChange={setDate} testId="holiday-date" withYear={!yearly} />
         </div>
-        {touched && error && (
+        {touched && formError && (
           <div className="error" role="alert" data-testid="holiday-error">
-            {error}
+            {formError}
           </div>
         )}
         <button className="btn" data-testid="holiday-save" onClick={save}>

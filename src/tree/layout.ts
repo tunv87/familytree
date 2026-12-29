@@ -12,7 +12,8 @@ import type { Person } from '../data/types';
 export const CARD_W = 150;
 /** card with a small round photo left of the name (kiểu B) */
 export const PHOTO_CARD_W = 190;
-export const CARD_H = 66;
+/** tall enough for two name lines plus two small lines (years, then the giỗ date) */
+export const CARD_H = 78;
 export const SPOUSE_GAP = 14;
 export const SIBLING_GAP = 22;
 export const ROW_GAP = 64;
