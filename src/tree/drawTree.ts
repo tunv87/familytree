@@ -47,6 +47,26 @@ function toneColour(i: number | undefined): string | undefined {
 /** room on the left of a printed tree for "Đời 1", "Đời 2"… (QA 2.1) */
 export const GEN_GUTTER = 72;
 
+/**
+ * "Đời N" at the left of the tree, starting at `x` (tree px). A PDF sheet that starts to the
+ * right of the tree's left edge draws them again at its own left edge, on a light band, so no
+ * sheet loses them (Phase 5, 7e).
+ */
+export function drawGenLabels(ctx: CanvasRenderingContext2D, layout: TreeLayout, x: number) {
+  ctx.save();
+  if (x > 0) {
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillRect(x, 0, GEN_GUTTER - 8, layout.height);
+  }
+  ctx.fillStyle = '#a8322d';
+  ctx.font = `800 15px ${FONT}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  for (const g of layout.generations)
+    ctx.fillText(t('genLabel', { n: g.genNumber }), x + 6, g.yCenter);
+  ctx.restore();
+}
+
 export function drawTree(
   ctx: CanvasRenderingContext2D,
   layout: TreeLayout,
@@ -69,13 +89,8 @@ export function drawTree(
       ctx.stroke();
     });
     ctx.setLineDash([]);
-    ctx.fillStyle = '#a8322d';
-    ctx.font = `800 15px ${FONT}`;
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'middle';
-    for (const g of layout.generations)
-      ctx.fillText(t('genLabel', { n: g.genNumber }), 6, g.yCenter);
     ctx.restore();
+    drawGenLabels(ctx, layout, 0);
   }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';

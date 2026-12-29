@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useNav } from '../app/nav';
 import { useT } from '../i18n';
 import { LangSwitch } from './LangSwitch';
@@ -99,17 +99,49 @@ export function Modal({
   /** extra class: "compact" for a form that must fit a short laptop screen */
   className?: string;
 }) {
+  const t = useT();
+  // Escape closes the top-most dialog only (a "discard?" box over a form) — Phase 5
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const me = () => close.current?.();
+    openModals.push(me);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && openModals[openModals.length - 1] === me && close.current) {
+        e.preventDefault();
+        close.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      openModals.splice(openModals.indexOf(me), 1);
+    };
+  }, []);
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
       <div
         className={className ? `modal ${className}` : 'modal'}
         onClick={(e) => e.stopPropagation()}
       >
+        {onClose && (
+          <button
+            type="button"
+            className="modal-close"
+            aria-label={t('close')}
+            data-testid="modal-close"
+            onClick={onClose}
+          >
+            ✕
+          </button>
+        )}
         {children}
       </div>
     </div>
   );
 }
+
+const openModals: (() => void)[] = [];
 
 /** "Discard changes?" confirmation so a stray tap on Back doesn't lose a half-filled form. */
 export function DiscardConfirm({

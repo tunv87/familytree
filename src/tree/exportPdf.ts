@@ -3,7 +3,7 @@ import type { People } from '../data/people';
 import { t } from '../i18n';
 import { createLogger } from '../lib/logger';
 import type { Generations } from '../data/generations';
-import { drawTree, FONT, GEN_GUTTER } from './drawTree';
+import { drawGenLabels, drawTree, FONT, GEN_GUTTER } from './drawTree';
 import { CARD_W, layoutTree, PHOTO_CARD_W } from './layout';
 import { HEADER_MM, MARGIN_MM, PAPER_MM, planPdf, type Paper, type PdfMode } from './pdfPlan';
 
@@ -85,6 +85,8 @@ export async function exportTreePdf(o: PdfOptions): Promise<{ blob: Blob; pages:
     ctx.scale(plan.scale, plan.scale);
     ctx.translate(-pg.x, -pg.y);
     drawTree(ctx, layout, o.people, photos);
+    // a sheet further right than the first column: the labels again at its left edge
+    if (layout.gutter > 0 && pg.x > 0) drawGenLabels(ctx, layout, pg.x);
     ctx.restore();
 
     if (i > 0) pdf.addPage(o.paper, 'landscape');

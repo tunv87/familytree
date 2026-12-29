@@ -158,6 +158,9 @@ function atom(s: string): string {
 /** "em trai của ba (bên chồng)" → "father's younger brother (husband's side)". */
 export function relationEn(vi: string): string {
   let s = vi.trim();
+  // "thông gia (ba của con dâu)": the parents of a married couple (Phase 5)
+  const tg = s.match(/^thông gia \((.+)\)$/);
+  if (tg) return `co-parent-in-law (${relationEn(tg[1])})`;
   let side = '';
   // "cô họ (bên ba) (bên vợ)": peel every "(bên …)" off the end
   for (

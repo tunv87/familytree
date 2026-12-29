@@ -219,6 +219,7 @@ input {
 }
 
 .modal {
+  position: relative;
   background: var(--surface);
   border-radius: 28px;
   padding: 24px;
@@ -1981,4 +1982,55 @@ select.text-input {
 
 .row-btns .btn {
   flex: 1;
+}
+
+/* ✕ on every dialog that can be closed (Phase 5) */
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--border);
+}
+
+.modal > h2:first-of-type,
+.modal > .modal-title:first-of-type {
+  padding: 0 40px;
+}
+
+/* "Có N thành viên chưa gắn vào cây chính" (Phase 5) */
+.loose-note {
+  margin: 0 12px 8px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: #fff4e0;
+  color: #6a4a00;
+  font-size: 0.95em;
+}
+
+.loose-note summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.loose-note ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.loose-note .link-btn {
+  min-height: 44px;
 }
