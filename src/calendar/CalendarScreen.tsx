@@ -65,6 +65,17 @@ export function CalendarScreen() {
     ...upcomingHol.map((h) => ({ at: h.date, e: undefined, h })),
   ].sort((a, b) => a.at.year - b.at.year || a.at.month - b.at.month || a.at.day - b.at.day);
 
+  // another month in view: its own events, since "upcoming" always counts from today (QA 1.5)
+  const otherMonth = ym.y !== today.year || ym.m !== today.month;
+  const monthAll = otherMonth
+    ? [...new Set([...events.keys(), ...holidays.keys()])]
+        .sort((a, b) => a - b)
+        .flatMap((day) => [
+          ...(holidays.get(day) ?? []).map((h) => ({ e: undefined, h })),
+          ...(events.get(day) ?? []).map((e) => ({ e, h: undefined })),
+        ])
+    : [];
+
   const move = (delta: number) => {
     const m0 = ym.m - 1 + delta;
     const y = ym.y + Math.floor(m0 / 12);
@@ -142,7 +153,9 @@ export function CalendarScreen() {
           const cls = [
             'cal-day',
             c.inMonth ? '' : 'out',
-            hol ? `h-${hol}` : '',
+            // Tết's red bar comes from the holiday list (one source with the day card below), so
+            // it follows the chosen countries; the lunar mùng 1 / rằm marks stay
+            hol && hol !== 'tet' ? `h-${hol}` : hol === 'tet' ? 'h-mung1' : '',
             holCls,
             same(c.date, today) ? 'today' : '',
             same(c.date, selected) ? 'sel' : '',
@@ -214,14 +227,38 @@ export function CalendarScreen() {
           <HolidayRow key={i} h={h} />
         ))}
         {selEvents.map((e) => (
-          <EventRow
-            key={e.type + e.personId}
-            e={e}
-            people={people}
-            onOpen={(id) => navigate(`/p/${id}`, { state: { from: '/calendar' } })}
-          />
+          <div key={e.type + e.personId} className="event-block">
+            <EventRow
+              e={e}
+              people={people}
+              onOpen={(id) => navigate(`/p/${id}`, { state: { from: '/calendar' } })}
+            />
+            {e.type === 'gio' && <MessageButton e={e} people={people} />}
+          </div>
         ))}
       </section>
+
+      {otherMonth && (
+        <section className="list" data-testid="month-list">
+          <h3 className="section-title">{t('inMonth', { m: ym.m, y: ym.y })}</h3>
+          {monthAll.length === 0 && <div className="muted">{t('noEventsMonth')}</div>}
+          {monthAll.map(({ e, h }, i) =>
+            h ? (
+              <HolidayRow key={`mh${i}`} h={h} withDate />
+            ) : (
+              <div key={`me${e!.type}${e!.personId}`} className="event-block">
+                <EventRow
+                  e={e!}
+                  people={people}
+                  withDate
+                  onOpen={(id) => navigate(`/p/${id}`, { state: { from: '/calendar' } })}
+                />
+                {e!.type === 'gio' && <MessageButton e={e!} people={people} />}
+              </div>
+            ),
+          )}
+        </section>
+      )}
 
       {(fam.status === 'ready' || upcomingHol.length > 0) && (
         <section className="list" data-testid="upcoming-list">

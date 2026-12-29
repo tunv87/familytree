@@ -122,11 +122,48 @@ export function searchPeople(
     .sort((a, b) => (gens[a] ?? 999) - (gens[b] ?? 999));
 }
 
-/** People grouped by (computed) generation; those not connected to the tree last. */
+/**
+ * Everyone in "family order": each person, then their spouses, then their children in birth
+ * order, branch by branch from the top — the order of the tree and of a person's "Con" list.
+ */
+export function familyOrder(people: People): Map<string, number> {
+  const idx = linkIndex(people);
+  const out = new Map<string, number>();
+  const visit = (id: string) => {
+    const stack = [id];
+    while (stack.length) {
+      const x = stack.pop()!;
+      if (out.has(x)) continue;
+      out.set(x, out.size);
+      const spouses = (idx.spouses[x] ?? []).filter((s) => !out.has(s));
+      for (const s of spouses) if (!out.has(s)) out.set(s, out.size);
+      const kids = sortSiblings(people, [
+        ...new Set([x, ...spouses].flatMap((p) => idx.children[p] ?? [])),
+      ]);
+      // reversed: the stack pops the eldest first
+      for (let i = kids.length - 1; i >= 0; i--) stack.push(kids[i]);
+    }
+  };
+  const tops = sortSiblings(
+    people,
+    Object.keys(people).filter((id) => {
+      const p = people[id];
+      return !(p.fatherId && people[p.fatherId]) && !(p.motherId && people[p.motherId]);
+    }),
+  );
+  for (const id of tops) visit(id);
+  for (const id of Object.keys(people)) visit(id); // anything left (loops in broken data)
+  return out;
+}
+
+/** People grouped by (computed) generation; those not connected to the tree last. Within a
+ *  generation: family order (branch, then birth order) or A–Z. */
 export function byGeneration(
   people: People,
   gens: Record<string, number>,
+  sort: 'family' | 'az' = 'az',
 ): [number | null, string[]][] {
+  const order = sort === 'family' ? familyOrder(people) : null;
   const groups = new Map<number | null, string[]>();
   for (const id of Object.keys(people)) {
     const g = gens[id] ?? null;
@@ -134,7 +171,12 @@ export function byGeneration(
   }
   return [...groups.entries()]
     .sort(([a], [b]) => (a ?? 999) - (b ?? 999))
-    .map(([g, ids]) => [g, ids.sort((a, b) => people[a].name.localeCompare(people[b].name, 'vi'))]);
+    .map(([g, ids]) => [
+      g,
+      ids.sort((a, b) =>
+        order ? order.get(a)! - order.get(b)! : people[a].name.localeCompare(people[b].name, 'vi'),
+      ),
+    ]);
 }
 
 export type Updates = Record<string, unknown>;

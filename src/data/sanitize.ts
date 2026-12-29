@@ -32,7 +32,10 @@ export function sanitizeDate(v: unknown): FamilyDate | undefined {
 }
 
 function sanitizePerson(v: Record<string, unknown>): Person {
-  const name = typeof v.name === 'string' && v.name.trim() ? v.name.slice(0, 100) : NO_NAME;
+  // NFC: a name typed on one phone as "e + ◌̂ + ◌́" and on another as "ế" looks, sorts and
+  // searches the same (QA 1.7)
+  const name =
+    typeof v.name === 'string' && v.name.trim() ? v.name.normalize('NFC').slice(0, 100) : NO_NAME;
   const gender: Gender = v.gender === 'm' || v.gender === 'f' ? v.gender : 'u';
   const p: Person = { name, gender };
   const generation = int(v.generation, 1, 60);

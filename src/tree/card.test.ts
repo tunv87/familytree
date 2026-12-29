@@ -42,7 +42,9 @@ describe('LG-17 dòng phụ trên ô cây (mock: đã mất D3, còn sống bỏ
     const p = P('F', 'm', { birth: { cal: 's', y: 1987 }, place: 'Đà Nẵng' });
     expect(cardSubtitle(p, PHOTO_CARD_W)).toEqual(['1987 · Đà Nẵng']);
     expect(cardSubtitle(P('G', 'f', { place: 'Huế' }), PHOTO_CARD_W)).toEqual(['Huế']);
-    expect(cardSubtitle(P('H', 'f', { birth: { cal: 's', y: 2018 } }), PHOTO_CARD_W)).toEqual(['2018']);
+    expect(cardSubtitle(P('H', 'f', { birth: { cal: 's', y: 2018 } }), PHOTO_CARD_W)).toEqual([
+      '2018',
+    ]);
     expect(cardSubtitle(P('I', 'f'), PHOTO_CARD_W)).toEqual([]);
   });
 

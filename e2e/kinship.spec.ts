@@ -183,7 +183,9 @@ test('LG-17 tree cards: giỗ line for those who passed away, labels once "this 
   // no "this is me" yet: names only, no labels
   await page.goto('/#/tree');
   const card = (id: string) => page.getByTestId(`card-${id}`);
-  await expect(card('thanh001')).toContainText('(1935–2022), 20/8 ÂL');
+  // years and the giỗ date on two lines, so the ÂL is never cut off (QA 1.4)
+  await expect(card('thanh001')).toContainText('1935–2022');
+  await expect(card('thanh001')).toContainText('Giỗ 20/8 ÂL');
   await expect(card('thanh001')).toHaveClass(/dead/);
   await expect(card('thanhb01')).toContainText('1960 · Hoài Nhơn');
   await expect(card('thanhb01')).not.toContainText('Sinh');

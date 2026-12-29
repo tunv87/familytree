@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { setSettings, useSettings } from '../app/settings';
+import { setCountry, setSettings, useSettings } from '../app/settings';
 import type { FamilyDate } from '../data/types';
 import { dateError } from '../data/dates';
 import { useT } from '../i18n';
@@ -14,8 +14,6 @@ export function HolidaySettings() {
   const [editing, setEditing] = useState<CustomHoliday | 'new' | null>(null);
   const label = (c: CountryCode) => `${COUNTRY_INFO[c].flag} ${COUNTRY_INFO[c][s.lang]}`;
 
-  const setCountry = (country: CountryCode) =>
-    setSettings({ country, extraCountries: s.extraCountries.filter((c) => c !== country) });
   const toggleExtra = (c: CountryCode) =>
     setSettings({
       extraCountries: s.extraCountries.includes(c)
@@ -151,7 +149,7 @@ function HolidayForm({
     if (error) return;
     onSave({
       id: initial?.id ?? Math.random().toString(36).slice(2, 10),
-      name: name.trim().slice(0, 60),
+      name: name.normalize('NFC').trim().slice(0, 60),
       cal: date.cal,
       d: date.d!,
       m: date.m!,

@@ -7,6 +7,7 @@ import type { MessageKey } from './vi';
  */
 export const en: Record<MessageKey, string> = {
   appName: 'Family Tree',
+  docTitle: 'Family Tree – Build your family tree online & lunar death-anniversary reminders',
   back: 'Back',
   home: 'Home',
   settings: 'Settings',
@@ -73,7 +74,7 @@ export const en: Record<MessageKey, string> = {
   remindButton: 'Add the death anniversaries of {n} people to my calendar',
   calendarFileReady:
     'Calendar file created. Open the downloaded file to add it to your phone’s calendar.',
-  messageFamily: 'Message the family on Zalo',
+  messageFamily: 'Copy the anniversary message',
   messageEditable: 'Message (you can edit it)',
   messageShare: 'Send via Zalo / another app',
   messageCopy: 'Copy message',
@@ -113,7 +114,11 @@ export const en: Record<MessageKey, string> = {
   regionTrung: 'Central',
   regionBac: 'Northern',
   regionNam: 'Southern',
-  regionHint: 'Central follows Bình Định usage: cô – dượng, dì – dượng, chú – thím, cậu – mợ.',
+  regionHintTrung: 'Central (as in Bình Định): cô – dượng, dì – dượng, chú – thím, cậu – mợ.',
+  regionHintBac:
+    "Northern: the father's older siblings are all bác (bác trai – bác gái); father's younger brother: chú – thím; father's younger sister: cô – chú; mother's brothers: cậu – mợ; mother's sisters: bác/dì – dượng/chú.",
+  regionHintNam:
+    "Southern: father's older brother: bác; father's younger brother: chú – thím; father's sisters: cô – dượng; mother's brothers: cậu – mợ; mother's sisters: dì – dượng.",
   iAm: 'I am',
   choose: '— Choose —',
   topGeneration: 'The oldest person in this tree is generation',
@@ -170,7 +175,9 @@ export const en: Record<MessageKey, string> = {
   gioN: 'Death anniversary #{n}',
   ram: 'Full moon',
   tet: 'Tết',
-  upcoming30: 'Next 30 days',
+  upcoming30: 'Next 30 days (from today)',
+  inMonth: 'Events in {m}/{y}',
+  noEventsMonth: 'No holidays or anniversaries this month.',
   noUpcoming: 'No death anniversaries, birthdays or holidays in the next 30 days.',
   converter: 'Lunar ↔ solar converter',
 
@@ -292,6 +299,7 @@ export const en: Record<MessageKey, string> = {
   continue: 'Continue',
   generationsCount: '{n} generations',
   generationShort: 'Gen. {n}',
+  genShort: 'Gen {n}',
   childOfFather: 'child of {name}',
   childOfMother: 'child of {name}',
   onbInvited: 'You’re invited to see your family’s tree.',
@@ -317,6 +325,10 @@ export const en: Record<MessageKey, string> = {
   deadShort: 'Deceased',
   lunarAbbr: 'lunar',
   gioOn: 'Anniv. {date}',
+  sortBy: 'Sort',
+  sortBirthOrder: 'Birth order',
+  expandBranch: 'Expand the branch of {name}',
+  collapseBranch: 'Collapse the branch of {name}',
   birthOrderN: 'child #{n}',
   generationLower: 'gen. {n}',
   pdfPrinted: 'Printed {date}',

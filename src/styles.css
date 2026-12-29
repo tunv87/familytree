@@ -88,8 +88,8 @@ input {
 }
 
 /* no title (person page): nothing to protect, keep the buttons on one line */
-.topbar h1:empty {
-  flex-basis: 0;
+.topbar-spacer {
+  flex: 1 1 0;
 }
 
 .icon-btn {
@@ -357,6 +357,16 @@ input {
   min-height: 52px;
   padding: 8px 16px;
 }
+/* phones: the text above the button, not squeezed into a narrow column beside it (QA 1.6) */
+@media (max-width: 639px) {
+  .account-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .account-row .btn {
+    width: 100%;
+  }
+}
 
 /* ---------- lists & people ---------- */
 .section-title {
@@ -478,6 +488,7 @@ img.avatar.big {
   text-align: center;
 }
 
+.profile-head h1,
 .profile-head h2 {
   margin: 4px 0 0;
   font-size: 1.4em;
@@ -1018,7 +1029,6 @@ select.text-input {
 
 /* holidays: the cell stays white; Tết is marked red, other public holidays yellow
    (a bar across the top + the coloured number) */
-.cal-day.h-tet::before,
 .cal-day.hol-tet::before,
 .cal-day.hol-pub::before {
   content: '';
@@ -1035,8 +1045,6 @@ select.text-input {
   background: var(--hol-pub);
 }
 
-.cal-day.h-tet .sd,
-.cal-day.h-tet .ld,
 .cal-day.hol-tet .sd,
 .cal-day.hol-tet .ld {
   color: var(--hol-tet-ink);
@@ -1241,6 +1249,28 @@ select.text-input {
   .cal-grid {
     margin: 0 -14px;
     gap: 1px;
+  }
+}
+
+/* phones up to 480 px, normal text: the whole top bar on ONE line — title ("Lịch âm dương")
+   on one line, VN | EN never pushed under the round buttons (QA 1.6). Buttons stay ≥ 44 px. */
+@media (max-width: 480px) {
+  :root[data-bigtext='0'] .topbar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  :root[data-bigtext='0'] .topbar .icon-btn {
+    width: 50px;
+    height: 50px;
+    font-size: 1.2em;
+  }
+  :root[data-bigtext='0'] .topbar h1 {
+    flex: 1 1 0;
+    font-size: clamp(16px, 5.4vw, 1.3em);
+    line-height: 1.15;
+  }
+  :root[data-bigtext='0'] .topbar > span:first-child {
+    width: 50px !important;
   }
 }
 
@@ -1612,4 +1642,18 @@ select.text-input {
 .segmented.sib-kind {
   display: grid;
   grid-template-columns: 1fr 1fr;
+}
+
+/* keyboard focus on the tree (QA 1.6): a clear ring, no browser box around the svg group */
+.tree-card:focus,
+.tree-toggle:focus {
+  outline: none;
+}
+.tree-card:focus-visible > rect:first-child {
+  stroke: var(--accent);
+  stroke-width: 4px;
+}
+.tree-toggle:focus-visible circle:not(.hit) {
+  stroke: var(--accent);
+  stroke-width: 3px;
 }

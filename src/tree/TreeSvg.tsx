@@ -1,3 +1,4 @@
+import type { KeyboardEvent } from 'react';
 import { t } from '../i18n';
 import type { People } from '../data/people';
 import { GENDER_ICON } from '../ui/Avatar';
@@ -59,7 +60,11 @@ export function TreeSvg({
             transform={`translate(${n.x},${n.y})`}
             className={`tree-card g-${p.gender}${p.deceased ? ' dead' : ''}${n.inLaw ? ' inlaw' : ''}${focusId === n.id ? ' focus' : ''}${isMe ? ' me' : ''}`}
             data-testid={`card-${n.id}`}
+            role="button"
+            tabIndex={0}
+            aria-label={[p.name, ...years, badge].filter(Boolean).join(', ')}
             onClick={() => onSelect(n.id)}
+            onKeyDown={onKeys(() => onSelect(n.id))}
           >
             <rect width={CARD_W} height={CARD_H} rx={12} />
             {c.photo && (
@@ -127,10 +132,15 @@ export function TreeSvg({
                 className="tree-toggle"
                 transform={`translate(${CARD_W / 2},${CARD_H})`}
                 data-testid={`toggle-${n.id}`}
+                role="button"
+                tabIndex={0}
+                aria-label={t(n.collapsed ? 'expandBranch' : 'collapseBranch', { name: p.name })}
+                aria-expanded={!n.collapsed}
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggle(n.id);
                 }}
+                onKeyDown={onKeys(() => onToggle(n.id))}
               >
                 {/* invisible 44 px hit area around the 22 px button */}
                 <circle r={22} className="hit" />
@@ -143,6 +153,16 @@ export function TreeSvg({
       })}
     </svg>
   );
+}
+
+/** Enter / Space act like a tap, for keyboard and switch-access users (QA 1.6). */
+function onKeys(act: () => void) {
+  return (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    e.stopPropagation();
+    act();
+  };
 }
 
 /** Width of a danh xưng label (13 px bold; Vietnamese letters are about 7.6 px wide). */

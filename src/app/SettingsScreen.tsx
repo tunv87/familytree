@@ -5,7 +5,7 @@ import { AccountRow } from './AccountRow';
 import { HolidaySettings } from '../calendar/HolidaySettings';
 import { useCurrentFamily } from '../data/current';
 import type { Region } from '../data/kinship';
-import { setMe, setSettings, useSettings, type Lang } from './settings';
+import { setLang, setMe, setSettings, useSettings, type Lang } from './settings';
 
 function Toggle({ value, onChange }: { value: boolean; onChange: (v: boolean) => void }) {
   const t = useT();
@@ -37,7 +37,7 @@ export function SettingsScreen() {
         <span>🌐 {t('language')}</span>
         <div className="segmented">
           {(['vi', 'en'] as Lang[]).map((lang) => (
-            <button key={lang} aria-pressed={s.lang === lang} onClick={() => setSettings({ lang })}>
+            <button key={lang} aria-pressed={s.lang === lang} onClick={() => setLang(lang)}>
               {lang === 'vi' ? 'Tiếng Việt' : 'English'}
             </button>
           ))}
@@ -63,7 +63,15 @@ export function SettingsScreen() {
             </button>
           ))}
         </div>
-        <span className="muted small">{t('regionHint')}</span>
+        <span className="muted small" data-testid="region-hint">
+          {t(
+            s.region === 'bac'
+              ? 'regionHintBac'
+              : s.region === 'nam'
+                ? 'regionHintNam'
+                : 'regionHintTrung',
+          )}
+        </span>
       </div>
       <HolidaySettings />
       <MeRow />

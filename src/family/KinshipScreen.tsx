@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSettings } from '../app/settings';
 import { kinship } from '../data/kinship';
+import { relationEn } from '../data/relationEn';
 import type { People } from '../data/people';
 import { useT } from '../i18n';
 import { TopBar } from '../ui/components';
@@ -26,7 +27,8 @@ function KinshipView({
   const t = useT();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const { region } = useSettings();
+  const { region, lang } = useSettings();
+  const rel = (s: string) => (lang === 'en' ? relationEn(s) : s);
   const a = people[params.get('a') ?? ''] ? params.get('a')! : '';
   const b = people[params.get('b') ?? ''] ? params.get('b')! : '';
   const pick = (key: 'a' | 'b', id: string) => {
@@ -41,7 +43,9 @@ function KinshipView({
       people[x].name.localeCompare(people[y].name, 'vi'),
   );
   const label = (id: string) =>
-    generations[id] ? `${people[id].name} (đời ${generations[id]})` : people[id].name;
+    generations[id]
+      ? `${people[id].name} (${t('genShort', { n: generations[id] })})`
+      : people[id].name;
 
   const select = (key: 'a' | 'b', value: string, title: string) => (
     <label className="field">
@@ -99,7 +103,7 @@ function KinshipView({
             </div>
           )}
           <div className="muted small">
-            {people[b].name}: {k.relation}
+            {people[b].name}: {rel(k.relation)}
           </div>
           <div className="section-title">{t('relationPath')}</div>
           <div className="kin-path" data-testid="kin-path">

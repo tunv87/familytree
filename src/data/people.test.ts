@@ -292,3 +292,25 @@ describe('"Thêm vợ/chồng" for someone whose children have only them as a pa
     expect(Object.keys(u).sort()).toEqual(['people/ba/spouses/ong', 'people/ong']);
   });
 });
+
+describe('QA 1.7 people list in family order', () => {
+  it('branch by branch, children in birth order, spouses beside', () => {
+    const fam: People = {
+      ong: P('Ông', 'm', { spouses: { ba: true } }),
+      ba: P('Bà', 'f', { spouses: { ong: true } }),
+      thu: P('An Thứ', 'm', { fatherId: 'ong', motherId: 'ba', order: 2 }),
+      truong: P('Zung Trưởng', 'm', { fatherId: 'ong', motherId: 'ba', order: 1 }),
+      chauTruong: P('Cháu Của Trưởng', 'f', { fatherId: 'truong' }),
+      chauThu: P('A Cháu Của Thứ', 'f', { fatherId: 'thu' }),
+    };
+    const gens = computeGenerations(fam);
+    const fam3 = byGeneration(fam, gens, 'family');
+    const g2 = fam3.find(([g]) => g === gens.truong)![1];
+    expect(g2).toEqual(['truong', 'thu']);
+    const g3 = fam3.find(([g]) => g === gens.chauTruong)![1];
+    expect(g3).toEqual(['chauTruong', 'chauThu']);
+    // A–Z still available
+    const az = byGeneration(fam, gens, 'az').find(([g]) => g === gens.truong)![1];
+    expect(az).toEqual(['thu', 'truong']);
+  });
+});

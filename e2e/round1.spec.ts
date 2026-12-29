@@ -49,7 +49,9 @@ test('LG-18 "Nhắn cả nhà": a ready message to paste in Zalo', async ({ brow
   await page.getByTestId('message-to00000001').click();
   const text = page.getByTestId('message-text');
   await expect(text).toHaveValue(/^🕯️ Giỗ ông Nguyễn Văn Tổ\n/);
-  await expect(text).toHaveValue(/Ngày 10\/3 âm lịch, tức Thứ Sáu 16\/4\/2027\./);
+  await expect(text).toHaveValue(
+    /Ngày 10\/3 âm lịch, tức Thứ Sáu 16\/4\/2027( \(giỗ lần thứ \d+\))?\./,
+  );
   await expect(text).toHaveValue(new RegExp(`Xem gia phả: .*#/f/${fid}`));
   // the message can be changed before sending
   await text.fill('Giỗ ông nội, nhớ về nhé');

@@ -35,6 +35,8 @@ export interface Settings {
   me: Record<string, string>;
   /** country whose public holidays the calendar shows (this device only) */
   country: CountryCode;
+  /** the user picked the country themselves (then switching language leaves it alone) */
+  countryManual?: boolean;
   /** other countries whose holidays are also shown */
   extraCountries: CountryCode[];
   /** holidays the user added by hand, on this device only */
@@ -104,6 +106,32 @@ export const setSettings = settingsStore.set;
 
 export function useSettings(): Settings {
   return useSyncExternalStore(settingsStore.subscribe, settingsStore.get);
+}
+
+/**
+ * Switch the language. Until the user has picked a country by hand, the holiday country
+ * follows: Tiếng Việt → Việt Nam, English → the device's country (QA 1.5: on an en-US phone,
+ * switching to VN kept showing "🇺🇸 Martin Luther King Day").
+ */
+export function setLang(lang: Lang) {
+  const s = getSettings();
+  if (s.countryManual) return setSettings({ lang });
+  const country: CountryCode = lang === 'vi' ? 'VN' : detectCountry();
+  setSettings({
+    lang,
+    country,
+    extraCountries: s.extraCountries.filter((c) => c !== country),
+  });
+}
+
+/** Pick the holiday country by hand: from now on it no longer follows the language. */
+export function setCountry(country: CountryCode) {
+  const s = getSettings();
+  setSettings({
+    country,
+    countryManual: true,
+    extraCountries: s.extraCountries.filter((c) => c !== country),
+  });
 }
 
 /** Who I am in this family (on this device), or null. */

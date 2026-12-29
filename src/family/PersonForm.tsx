@@ -78,7 +78,7 @@ function fromPerson(p: Person): FormState {
 function toPerson(f: FormState): Person {
   const n = (s: string) => (s.trim() ? Number(s) : undefined);
   return {
-    name: f.name.trim(),
+    name: f.name.normalize('NFC').trim(),
     gender: f.gender,
     order: n(f.order),
     deceased: f.deceased || undefined,

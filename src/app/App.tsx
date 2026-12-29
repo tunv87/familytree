@@ -17,6 +17,7 @@ import { ErrorBoundary } from './ErrorBoundary';
 import { Home } from './Home';
 import { SettingsScreen } from './SettingsScreen';
 import { useSettings } from './settings';
+import { translate } from '../i18n';
 
 const log = createLogger('nav');
 
@@ -44,6 +45,8 @@ export function App() {
   useEffect(() => {
     document.documentElement.dataset.bigtext = bigText ? '1' : '0';
     document.documentElement.lang = lang;
+    // the tab / share title follows the language too (QA 1.5)
+    document.title = translate(lang, 'docTitle');
   }, [bigText, lang]);
   return (
     <HashRouter>

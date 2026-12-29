@@ -78,12 +78,12 @@ describe('LG-18 nhắc giỗ vào lịch điện thoại', () => {
     expect(folded.split('\r\n ').join('')).toBe(long);
   });
 
-  it('the Zalo message names the person, the lunar and the solar day', () => {
+  it('the message names the person, the lunar and the solar day, and which giỗ it is', () => {
     const e = upcomingGio(people, today)[0];
     expect(gioMessage(e, people, 'https://x/#/f/abc')).toBe(
       [
         '🕯️ Giỗ bà Nguyễn Thị Thanh',
-        'Ngày 21/10 âm lịch, tức Chủ nhật 29/11/2026.',
+        'Ngày 21/10 âm lịch, tức Chủ nhật 29/11/2026 (giỗ lần thứ 25).',
         'Con cháu nhớ về thắp hương.',
         'Xem gia phả: https://x/#/f/abc',
       ].join('\n'),
