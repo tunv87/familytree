@@ -55,78 +55,80 @@ export function TreeSvg({
         const badge = isMe ? t('you') : badges[n.id];
         const thumb = thumbs[n.id];
         return (
-          <g
-            key={n.id}
-            transform={`translate(${n.x},${n.y})`}
-            className={`tree-card g-${p.gender}${p.deceased ? ' dead' : ''}${n.inLaw ? ' inlaw' : ''}${focusId === n.id ? ' focus' : ''}${isMe ? ' me' : ''}`}
-            data-testid={`card-${n.id}`}
-            role="button"
-            tabIndex={0}
-            aria-label={[p.name, ...years, badge].filter(Boolean).join(', ')}
-            onClick={() => onSelect(n.id)}
-            onKeyDown={onKeys(() => onSelect(n.id))}
-          >
-            <rect width={CARD_W} height={CARD_H} rx={12} />
-            {c.photo && (
-              <g className="tree-photo">
-                <circle cx={c.photo.cx} cy={c.photo.cy} r={c.photo.r} />
-                {thumb ? (
-                  <>
-                    <clipPath id={`clip-${n.id}`}>
-                      <circle cx={c.photo.cx} cy={c.photo.cy} r={c.photo.r} />
-                    </clipPath>
-                    <image
-                      href={thumb}
-                      x={c.photo.cx - c.photo.r}
-                      y={c.photo.cy - c.photo.r}
-                      width={c.photo.r * 2}
-                      height={c.photo.r * 2}
-                      clipPath={`url(#clip-${n.id})`}
-                      preserveAspectRatio="xMidYMid slice"
-                      data-testid={`tree-photo-${n.id}`}
-                    />
-                  </>
-                ) : (
-                  <text x={c.photo.cx} y={c.photo.cy + 9} className="tree-default" aria-hidden>
-                    {GENDER_ICON[p.gender]}
-                  </text>
-                )}
-              </g>
-            )}
-            {c.lines.map((l, i) => (
-              <text
-                key={i}
-                x={c.textX}
-                y={c.nameY + i * LINE_H}
-                className="tree-name"
-                textAnchor={c.anchor}
-              >
-                {l}
-              </text>
-            ))}
-            {years.map((l, i) => (
-              <text
-                key={`s${i}`}
-                x={c.textX}
-                y={c.yearsY + i * SUB_H}
-                className="tree-years"
-                textAnchor={c.anchor}
-              >
-                {l}
-              </text>
-            ))}
-            {badge && (
-              <g
-                className={`tree-badge${isMe ? ' me' : ''}`}
-                transform="translate(10,-20)"
-                data-testid={`badge-${n.id}`}
-              >
-                <rect width={badgeWidth(badge)} height={22} rx={11} />
-                <text x={badgeWidth(badge) / 2} y={16} textAnchor="middle">
-                  {badge}
+          // the card and its (−)/(+) are siblings, not nested: two separate buttons for screen
+          // readers and keyboards (axe: nested-interactive)
+          <g key={n.id} transform={`translate(${n.x},${n.y})`}>
+            <g
+              className={`tree-card g-${p.gender}${p.deceased ? ' dead' : ''}${n.inLaw ? ' inlaw' : ''}${focusId === n.id ? ' focus' : ''}${isMe ? ' me' : ''}`}
+              data-testid={`card-${n.id}`}
+              role="button"
+              tabIndex={0}
+              aria-label={[p.name, ...years, badge].filter(Boolean).join(', ')}
+              onClick={() => onSelect(n.id)}
+              onKeyDown={onKeys(() => onSelect(n.id))}
+            >
+              <rect width={CARD_W} height={CARD_H} rx={12} />
+              {c.photo && (
+                <g className="tree-photo">
+                  <circle cx={c.photo.cx} cy={c.photo.cy} r={c.photo.r} />
+                  {thumb ? (
+                    <>
+                      <clipPath id={`clip-${n.id}`}>
+                        <circle cx={c.photo.cx} cy={c.photo.cy} r={c.photo.r} />
+                      </clipPath>
+                      <image
+                        href={thumb}
+                        x={c.photo.cx - c.photo.r}
+                        y={c.photo.cy - c.photo.r}
+                        width={c.photo.r * 2}
+                        height={c.photo.r * 2}
+                        clipPath={`url(#clip-${n.id})`}
+                        preserveAspectRatio="xMidYMid slice"
+                        data-testid={`tree-photo-${n.id}`}
+                      />
+                    </>
+                  ) : (
+                    <text x={c.photo.cx} y={c.photo.cy + 9} className="tree-default" aria-hidden>
+                      {GENDER_ICON[p.gender]}
+                    </text>
+                  )}
+                </g>
+              )}
+              {c.lines.map((l, i) => (
+                <text
+                  key={i}
+                  x={c.textX}
+                  y={c.nameY + i * LINE_H}
+                  className="tree-name"
+                  textAnchor={c.anchor}
+                >
+                  {l}
                 </text>
-              </g>
-            )}
+              ))}
+              {years.map((l, i) => (
+                <text
+                  key={`s${i}`}
+                  x={c.textX}
+                  y={c.yearsY + i * SUB_H}
+                  className="tree-years"
+                  textAnchor={c.anchor}
+                >
+                  {l}
+                </text>
+              ))}
+              {badge && (
+                <g
+                  className={`tree-badge${isMe ? ' me' : ''}`}
+                  transform="translate(10,-20)"
+                  data-testid={`badge-${n.id}`}
+                >
+                  <rect width={badgeWidth(badge)} height={22} rx={11} />
+                  <text x={badgeWidth(badge) / 2} y={16} textAnchor="middle">
+                    {badge}
+                  </text>
+                </g>
+              )}
+            </g>
             {n.hasChildren && (
               <g
                 className="tree-toggle"
