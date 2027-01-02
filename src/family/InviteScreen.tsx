@@ -16,6 +16,7 @@ import {
   slug,
   type CardShape,
 } from './familySummary';
+import { ImportBackup } from './ImportBackup';
 import { FamilyGate } from './useFamilyGate';
 
 const log = createLogger('invite');
@@ -101,6 +102,7 @@ function Invite({ fam }: { fam: CurrentFamily & { isAdmin: boolean } }) {
       </div>
       <SummaryCard fam={fam} url={url} />
       {fam.isAdmin && <Backup fam={fam} />}
+      {fam.isAdmin && <ImportBackup fam={fam} />}
       {fam.isAdmin && <RenameFamily familyId={fam.id!} name={name} />}
       {fam.isAdmin && fam.family && (
         <TopGeneration familyId={fam.id!} current={topGenerationOf(fam.family)} />
