@@ -2,7 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { CurrentFamily } from '../data/current';
 
-const apply = vi.fn((_id: string, _u: Record<string, unknown>) => Promise.resolve('saved'));
+const apply = vi.fn<(id: string, u: Record<string, unknown>) => Promise<string>>(() =>
+  Promise.resolve('saved'),
+);
 vi.mock('../data/families', () => ({
   applyFamilyUpdates: (id: string, u: Record<string, unknown>) => apply(id, u),
   randomId: () => Math.random().toString(36).slice(2, 14).padEnd(12, 'x'),
